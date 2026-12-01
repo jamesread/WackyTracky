@@ -21,7 +21,12 @@
 			<p>{{ emptyStateMessage }}</p>
 		</div>
 		<div v-else class="task-list-container">
-			<ul>
+			<TransitionGroup
+				tag="ul"
+				name="task-row"
+				class="task-list"
+				@before-leave="onRowBeforeLeave"
+			>
 				<li
 					v-for="(row, index) in items"
 					:key="row.task.id"
@@ -75,7 +80,7 @@
 						</span>
 					</template>
 				</li>
-			</ul>
+			</TransitionGroup>
 		</div>
 		<div v-if="listId && !searchQuery && (hiddenTagNames.length > 0 || hiddenContextNames.length > 0)" class="list-hidden-footer" role="status" aria-live="polite">
 			<span class="list-hidden-label">Hidden by hide-at-times:</span>
@@ -84,55 +89,60 @@
 				<span v-for="ctx in hiddenContextNames" :key="'hc-' + ctx" class="context task-meta-clickable" :style="contextStyle(ctx)" :title="'Search for @' + ctx" @click.stop="setSearchQuery('@' + ctx)">@{{ ctx }}</span>
 			</span>
 		</div>
-		<div v-if="taskDetailsTask" class="confirm-overlay task-details-overlay" @click.self="closeTaskDetails">
-			<div class="task-details-dialog" role="dialog" aria-labelledby="task-details-title" aria-modal="true" @click.stop>
-				<h2 id="task-details-title" class="task-details-title">Task details</h2>
-				<p class="task-details-content">{{ taskDetailsTask.content }}</p>
-				<div class="task-details-due" v-if="taskDetailsTask?.dueDate">
-					<label>Due date</label>
-					<span class="task-details-due-value">{{ formatDateDisplay(taskDetailsTask.dueDate) }}</span>
-					<button v-if="isOnline" type="button" class="list-options-btn" @click="openDueDialogFromDetails">Change</button>
+		<Dialog
+			ref="taskDetailsDialogRef"
+			:open="!!taskDetailsTask"
+			title="Task details"
+			@update:open="(v) => { if (!v) closeTaskDetails(); }"
+		>
+			<template v-if="taskDetailsTask">
+				<div class="dialog-stack">
+					<p class="task-details-content">{{ taskDetailsTask.content }}</p>
+					<div class="task-details-due" v-if="taskDetailsTask.dueDate">
+						<label>Due date</label>
+						<span class="task-details-due-value">{{ formatDateDisplay(taskDetailsTask.dueDate) }}</span>
+						<button v-if="isOnline" type="button" class="list-options-btn" @click="openDueDialogFromDetails">Change</button>
+					</div>
+					<div class="task-details-due" v-else>
+						<label>Due date</label>
+						<button v-if="isOnline" type="button" class="list-options-btn" @click="openDueDialogFromDetails">Set due date</button>
+					</div>
+					<div v-if="isOnline" class="task-details-priority">
+						<label for="task-details-priority-slider">Priority: {{ prioritySliderLabel }}</label>
+						<input
+							id="task-details-priority-slider"
+							v-model.number="prioritySliderValue"
+							type="range"
+							min="0"
+							max="26"
+							class="task-details-priority-slider"
+						/>
+					</div>
+					<div v-if="isOnline" class="task-details-notes">
+						<label for="task-details-notes-input">Notes</label>
+						<p v-if="taskNotesLoadError" class="task-details-notes-error" role="alert">Could not load notes.</p>
+						<textarea id="task-details-notes-input" v-model="notesDraft" class="task-details-notes-textarea" rows="6" placeholder="Notes…"></textarea>
+					</div>
+					<div v-if="isOnline && allLists.length > 1" class="task-details-move">
+						<label for="task-details-move-select">Move to list</label>
+						<select id="task-details-move-select" v-model="moveTargetListId" class="task-details-move-select">
+							<option v-for="list in allLists" :key="list.id" :value="list.id">{{ list.title }}</option>
+						</select>
+						<button type="button" class="list-options-btn" :disabled="moveTargetListId === currentTaskListId(taskDetailsTask)" @click="moveTaskToSelectedList">
+							Move
+						</button>
+					</div>
 				</div>
-				<div class="task-details-due" v-else>
-					<label>Due date</label>
-					<button v-if="isOnline" type="button" class="list-options-btn" @click="openDueDialogFromDetails">Set due date</button>
-				</div>
-				<div v-if="isOnline" class="task-details-priority">
-					<label for="task-details-priority-slider">Priority: {{ prioritySliderLabel }}</label>
-					<input
-						id="task-details-priority-slider"
-						v-model.number="prioritySliderValue"
-						type="range"
-						min="0"
-						max="26"
-						class="task-details-priority-slider"
-					/>
-				</div>
-				<div v-if="isOnline" class="task-details-notes">
-					<label for="task-details-notes-input">Notes</label>
-					<p v-if="taskNotesLoadError" class="task-details-notes-error" role="alert">Could not load notes.</p>
-					<textarea id="task-details-notes-input" v-model="notesDraft" class="task-details-notes-textarea" rows="6" placeholder="Notes…"></textarea>
-				</div>
-				<div v-if="isOnline && allLists.length > 1" class="task-details-move">
-					<label for="task-details-move-select">Move to list</label>
-					<select id="task-details-move-select" v-model="moveTargetListId" class="task-details-move-select">
-						<option v-for="list in allLists" :key="list.id" :value="list.id">{{ list.title }}</option>
-					</select>
-					<button type="button" class="list-options-btn" :disabled="moveTargetListId === taskDetailsTask?.parent_id && taskDetailsTask?.parent_type === 'list'" @click="moveTaskToSelectedList">
-						Move
-					</button>
-				</div>
-				<div class="task-details-actions">
-					<button v-if="isOnline" type="button" class="task-details-done-btn good" title="Mark task done" aria-label="Mark task done" @click="openDoneConfirmFromDetails">
-						<HugeiconsIcon :icon="CheckmarkBadge01Icon" width="1.25em" height="1.25em" />
-					</button>
-					<button type="button" class="task-details-close-btn" @click="closeTaskDetails">Close</button>
-				</div>
-			</div>
-		</div>
-		<div v-if="taskForWait" class="confirm-overlay task-details-overlay" @click.self="closeWaitDialog">
-			<div class="task-details-dialog wait-dialog" role="dialog" aria-labelledby="wait-dialog-title" aria-modal="true" @click.stop>
-				<h2 id="wait-dialog-title" class="task-details-title">Wait until</h2>
+			</template>
+			<template v-if="isOnline" #actions>
+				<button type="button" class="task-details-done-btn good" title="Mark task done" @click="openDoneConfirmFromDetails">
+					Mark done
+					<HugeiconsIcon :icon="CheckmarkBadge01Icon" width="1.25em" height="1.25em" />
+				</button>
+			</template>
+		</Dialog>
+		<Dialog :open="!!taskForWait" title="Wait until" size="small" @update:open="(v) => { if (!v) closeWaitDialog(); }">
+			<div v-if="taskForWait" class="dialog-stack">
 				<p class="task-details-content">{{ taskForWait.content }}</p>
 				<div class="wait-dialog-shortcuts">
 					<button type="button" class="neutral small" @click="setWaitRelativeDays(1)">+1 day</button>
@@ -150,10 +160,9 @@
 					</template>
 				</FormLayout>
 			</div>
-		</div>
-		<div v-if="taskForDue" class="confirm-overlay task-details-overlay" @click.self="closeDueDialog">
-			<div class="task-details-dialog wait-dialog" role="dialog" aria-labelledby="due-dialog-title" aria-modal="true" @click.stop>
-				<h2 id="due-dialog-title" class="task-details-title">Due date</h2>
+		</Dialog>
+		<Dialog :open="!!taskForDue" title="Due date" size="small" @update:open="(v) => { if (!v) closeDueDialog(); }">
+			<div v-if="taskForDue" class="dialog-stack">
 				<p class="task-details-content">{{ taskForDue.content }}</p>
 				<div class="wait-dialog-shortcuts">
 					<button type="button" class="neutral small" @click="setDueRelativeDays(1)">+1 day</button>
@@ -171,44 +180,69 @@
 					</template>
 				</FormLayout>
 			</div>
-		</div>
-		<div v-if="pendingDoneTask" class="confirm-overlay" @click.self="pendingDoneTask = null">
-			<div class="confirm-dialog" role="dialog" aria-labelledby="confirm-title" aria-modal="true">
-				<h2 id="confirm-title" class="confirm-title">Mark task done?</h2>
-				<p class="confirm-message">{{ doneConfirmMessage }}</p>
-				<div class="confirm-actions">
-					<button type="button" class="confirm-btn confirm-cancel" @click="pendingDoneTask = null">Cancel</button>
-					<button ref="doneConfirmBtnRef" type="button" class="task-details-done-btn good" @click="confirmDone">
-						Done
-						<HugeiconsIcon :icon="CheckmarkBadge01Icon" width="1.25em" height="1.25em" />
-					</button>
-				</div>
-			</div>
-		</div>
-		<div v-if="listOptionsOpen" class="list-options-overlay" @click.self="listOptionsOpen = false">
-			<div class="list-options-dialog" role="dialog" aria-labelledby="list-options-title" aria-modal="true">
-				<h2 id="list-options-title" class="list-options-title">List options</h2>
-				<FormLayout @submit.prevent="renameList">
-					<FormField label="Rename list" for="list-rename-input">
-						<input id="list-rename-input" v-model="listRenameTitle" type="text" />
-					</FormField>
-					<template #actions>
-						<button type="submit" class="neutral">Rename</button>
-					</template>
-				</FormLayout>
-				<div class="list-options-delete">
-					<button type="button" class="bad" @click="confirmDeleteList">Delete list</button>
-					<p v-if="deleteListConfirm" class="list-options-delete-confirm">
-						Tasks will be moved to Inbox.
-						<button type="button" class="bad small" @click="deleteList">Confirm delete</button>
-						<button type="button" class="neutral small" @click="deleteListConfirm = false">Cancel</button>
+		</Dialog>
+		<Dialog :open="!!taskForMove" title="Move to list" size="small" @update:open="(v) => { if (!v) closeMovePicker(); }">
+			<template v-if="taskForMove">
+				<div class="dialog-stack">
+					<p class="task-details-content">{{ taskForMove.content }}</p>
+					<input
+						ref="movePickerInputRef"
+						v-model="movePickerFilter"
+						type="text"
+						class="move-picker-filter"
+						placeholder="Filter lists…"
+						aria-label="Filter lists"
+						@keydown.down.prevent="focusMoveOption(0)"
+						@keydown.enter.prevent="confirmMovePicker()"
+					/>
+					<ul class="noListStyle move-picker-options" aria-label="Lists">
+						<li v-for="(list, i) in movePickerOptions" :key="list.id">
+							<button
+								:ref="(el) => { moveOptionRefs[i] = el; }"
+								type="button"
+								class="neutral move-picker-option"
+								@click="confirmMovePicker(list)"
+								@keydown.down.prevent="focusMoveOption(i + 1)"
+								@keydown.up.prevent="focusMoveOption(i - 1)"
+							>{{ list.title }}</button>
+						</li>
+						<li v-if="movePickerOptions.length === 0" class="subtle move-picker-empty">No other lists match</li>
+					</ul>
+					<p class="subtle move-picker-hint">
+						<kbd>Tab</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> to choose a list, <kbd>Enter</kbd> to move.
+						<kbd>Enter</kbd> in the filter moves to the first match.
 					</p>
 				</div>
-				<div class="list-options-dialog-actions">
-					<button type="button" class="neutral" @click="closeListOptions">Close</button>
-				</div>
+			</template>
+		</Dialog>
+		<Dialog :open="!!pendingDoneTask" title="Mark task done?" size="small" @update:open="(v) => { if (!v) pendingDoneTask = null; }">
+			<p class="confirm-message">{{ doneConfirmMessage }}</p>
+			<template #actions>
+				<button type="button" class="neutral" @click="pendingDoneTask = null">Cancel</button>
+				<button ref="doneConfirmBtnRef" type="button" class="task-details-done-btn good" @click="confirmDone">
+					Done
+					<HugeiconsIcon :icon="CheckmarkBadge01Icon" width="1.25em" height="1.25em" />
+				</button>
+			</template>
+		</Dialog>
+		<Dialog v-model:open="listOptionsOpen" title="List options" size="small">
+			<FormLayout @submit.prevent="renameList">
+				<FormField label="Rename list" for="list-rename-input">
+					<input id="list-rename-input" v-model="listRenameTitle" type="text" />
+				</FormField>
+				<template #actions>
+					<button type="submit" class="neutral">Rename</button>
+				</template>
+			</FormLayout>
+			<div class="list-options-delete">
+				<button type="button" class="bad" @click="confirmDeleteList">Delete list</button>
+				<p v-if="deleteListConfirm" class="list-options-delete-confirm">
+					Tasks will be moved to Inbox.
+					<button type="button" class="bad small" @click="deleteList">Confirm delete</button>
+					<button type="button" class="neutral small" @click="deleteListConfirm = false">Cancel</button>
+				</p>
 			</div>
-		</div>
+		</Dialog>
 	</Section>
 </template>
 
@@ -221,6 +255,7 @@
 	import Section from 'picocrank/vue/components/Section.vue';
 	import FormField from 'picocrank/vue/components/FormField.vue';
 	import FormLayout from 'picocrank/vue/components/FormLayout.vue';
+	import Dialog from 'picocrank/vue/components/Dialog.vue';
 	import { useSettings } from '../composables/useSettings.js';
 	import { getCachedList, getOfflineTasks, getOfflineEdits, INBOX_LIST_ID } from '../../../js/modules/offlineStorage.js';
 	import { describeApiError } from '../../../js/modules/apiError.js';
@@ -236,6 +271,7 @@
 	const collapsedParentIds = ref([]);
 	const pendingDoneTask = ref(null);
 	const doneConfirmBtnRef = ref(null);
+	const taskDetailsDialogRef = ref(null);
 	const taskDetailsTask = ref(null);
 	const notesDraft = ref('');
 	const taskNotesLoadError = ref(false);
@@ -255,8 +291,15 @@
 	const listRenameTitle = ref('');
 	const listTitle = ref('');
 	const deleteListConfirm = ref(false);
-	const allLists = ref([]);
+	const allLists = inject('lists', ref([]));
+	const listsChangedTrigger = inject('listsChangedTrigger', ref(0));
 	const moveTargetListId = ref('');
+	// Shift+M quick move picker
+	const taskForMove = ref(null);
+	const movePickerFilter = ref('');
+	const movePickerInputRef = ref(null);
+	const moveOptionRefs = [];
+	let movePickerSubmitting = false;
 	const inlineEditInputRef = ref(null);
 	const injectedStartEdit = inject('startEdit', () => {});
 	const editingTaskId = inject('editingTaskId', ref(null));
@@ -642,8 +685,14 @@
 		}
 	}
 
-	async function load() {
-		loading.value = true;
+	// Spinner only for the first load of a list/search; refreshes after
+	// add/edit/delete update rows in place so TransitionGroup can animate them.
+	let hasLoadedOnce = false;
+	let loadSeq = 0;
+	async function load({ silent = false } = {}) {
+		const seq = ++loadSeq;
+		const showSpinner = !(silent && hasLoadedOnce);
+		if (showSpinner) loading.value = true;
 		if (!props.searchQuery?.trim()) {
 			searchError.value = null;
 		}
@@ -658,33 +707,52 @@
 				hiddenContextNames.value = [];
 			}
 		} finally {
-			loading.value = false;
+			if (seq === loadSeq) {
+				hasLoadedOnce = true;
+				loading.value = false;
+			}
 		}
 	}
 
+	function refresh() {
+		return load({ silent: true });
+	}
+
+	// Pin a leaving row where it is (absolute) so siblings can FLIP-slide into
+	// its space via the .task-row-move transform transition.
+	function onRowBeforeLeave(el) {
+		const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = el;
+		Object.assign(el.style, {
+			position: 'absolute',
+			top: offsetTop + 'px',
+			left: offsetLeft + 'px',
+			width: offsetWidth + 'px',
+			height: offsetHeight + 'px',
+			marginLeft: '0',
+			pointerEvents: 'none',
+		});
+	}
+
+	function removeTaskLocally(id) {
+		const drop = new Set([id]);
+		// Hierarchy: completing a parent removes its subtree too.
+		let changed = true;
+		while (changed) {
+			changed = false;
+			for (const r of allItems.value) {
+				const pid = r.task.parentId;
+				if (pid && drop.has(pid) && !drop.has(r.task.id)) { drop.add(r.task.id); changed = true; }
+			}
+		}
+		allItems.value = allItems.value.filter((r) => !drop.has(r.task.id));
+		items.value = items.value.filter((r) => !drop.has(r.task.id));
+	}
+
 	function onListKeydown(e) {
-		if (taskDetailsTask.value && e.key === 'Escape') {
-			e.preventDefault();
-			closeTaskDetails();
-			return;
-		}
-		if (taskForWait.value && e.key === 'Escape') {
-			e.preventDefault();
-			closeWaitDialog();
-			return;
-		}
-		if (taskForDue.value && e.key === 'Escape') {
-			e.preventDefault();
-			closeDueDialog();
-			return;
-		}
-		if (pendingDoneTask.value && e.key === 'Escape') {
-			e.preventDefault();
-			pendingDoneTask.value = null;
-			return;
-		}
-		if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-		if (listOptionsOpen.value || pendingDoneTask.value || taskDetailsTask.value || taskForWait.value || taskForDue.value) return;
+		// Any open modal <dialog> (ours or App's) holds focus and handles its own keys,
+		// including Escape (native cancel), so list shortcuts must not fire behind it.
+		if (e.target.closest('dialog, input, textarea, select, [contenteditable="true"]')) return;
+		if (listOptionsOpen.value || pendingDoneTask.value || taskDetailsTask.value || taskForWait.value || taskForDue.value || taskForMove.value) return;
 		if (currentEditingId.value) return;
 
 		const len = items.value.length;
@@ -765,6 +833,13 @@
 			ddLastTime.value = Date.now();
 			return;
 		}
+		if (e.key === 'M' && !e.ctrlKey && !e.metaKey && !e.altKey && focusedIndex.value >= 0 && isOnline.value) {
+			e.preventDefault();
+			ddLastKey.value = null;
+			const row = items.value[focusedIndex.value];
+			if (row) openMovePicker(row.task);
+			return;
+		}
 		if ((e.key === 'w' || e.key === 'W') && focusedIndex.value >= 0 && isOnline.value) {
 			e.preventDefault();
 			ddLastKey.value = null;
@@ -808,7 +883,6 @@
 						showToast('Task added');
 					}
 					if (refreshTrigger) refreshTrigger.value++;
-					load();
 				}).catch((err) => {
 					const reason = err?.message || String(err);
 					showToast('Could not add task: ' + reason, 'error');
@@ -840,12 +914,13 @@
 		}
 	}
 
-	async function fetchListTitle() {
-		if (!props.listId || !window.client) return;
-		const res = await window.client.getLists({});
-		const list = (res.lists || []).find((l) => l.id === props.listId);
-		listTitle.value = list?.title ?? '';
-		listRenameTitle.value = listTitle.value;
+	// Title comes from the lists App already fetched for the nav.
+	function syncListTitle() {
+		if (!props.listId) return;
+		const list = allLists.value.find((l) => l.id === props.listId);
+		if (!list) return;
+		listTitle.value = list.title;
+		listRenameTitle.value = list.title;
 	}
 
 	function openListOptions() {
@@ -865,7 +940,7 @@
 			await window.client.updateList({ id: props.listId, title });
 			listTitle.value = title;
 			closeListOptions();
-			if (refreshTrigger) refreshTrigger.value++;
+			listsChangedTrigger.value++;
 			showToast('List renamed');
 		} catch (e) {
 			const reason = e?.message || String(e);
@@ -884,7 +959,7 @@
 			await window.client.deleteList({ id: props.listId });
 			closeListOptions();
 			router.push('/');
-			if (refreshTrigger) refreshTrigger.value++;
+			listsChangedTrigger.value++;
 			showToast('List deleted');
 		} catch (e) {
 			const reason = e?.message || String(e);
@@ -899,9 +974,10 @@
 		try {
 			await window.client.doneTask({ id });
 			if (currentEditingId.value === id) injectedCancelEdit();
-			load();
-			showToast('Task completed');
 			pendingDoneTask.value = null;
+			removeTaskLocally(id);
+			showToast('Task completed');
+			if (refreshTrigger) refreshTrigger.value++;
 		} catch (e) {
 			const reason = e?.message || String(e);
 			showToast('Could not complete task: ' + reason, 'error');
@@ -927,62 +1003,74 @@
 		return 0;
 	}
 
+	// Values as loaded from the server; null until loaded (or if loading failed),
+	// in which case the field is never saved so real data can't be overwritten.
+	let loadedNotes = null;
+	let loadedPrioritySlider = null;
+
 	async function loadTaskNotes() {
 		if (!taskDetailsTask.value?.id || !window.client) return;
+		const taskId = taskDetailsTask.value.id;
+		loadedNotes = null;
+		loadedPrioritySlider = null;
 		priorityDraft.value = (taskDetailsTask.value.priority ?? '').trim().toUpperCase().slice(0, 1) || '';
 		taskNotesLoadError.value = null;
 		try {
-			const res = await window.client.getTaskMetadata({ taskId: taskDetailsTask.value.id });
+			const res = await window.client.getTaskMetadata({ taskId });
+			if (taskDetailsTask.value?.id !== taskId) return;
 			notesDraft.value = res.fields?.notes ?? '';
+			loadedNotes = notesDraft.value;
 			if (res.fields?.priority != null) {
 				const p = (res.fields.priority ?? '').trim().toUpperCase().slice(0, 1);
 				priorityDraft.value = p;
 			}
+			loadedPrioritySlider = priorityLetterToSlider(priorityDraft.value);
 		} catch (e) {
+			if (taskDetailsTask.value?.id !== taskId) return;
 			const reason = e?.message || String(e);
 			showToast('Could not load task details: ' + reason, 'error');
 			taskNotesLoadError.value = true;
-			// do not overwrite notesDraft so user does not save over real notes
 		}
 		prioritySliderValue.value = priorityLetterToSlider(priorityDraft.value);
 	}
 
 	async function closeTaskDetails() {
-		if (taskDetailsTask.value?.id && window.client) {
+		const id = taskDetailsTask.value?.id;
+		if (id && window.client) {
+			const notesChanged = loadedNotes !== null && (notesDraft.value ?? '') !== loadedNotes;
+			const priorityChanged = loadedPrioritySlider !== null && prioritySliderValue.value !== loadedPrioritySlider;
 			try {
-				await saveTaskNotes();
-				await saveTaskPriority();
+				if (notesChanged) await saveTaskNotes(id);
+				if (priorityChanged) await saveTaskPriority(id);
 			} catch (e) {
 				showToast('Could not save: ' + (e?.message || String(e)), 'error');
+				// Escape/backdrop already closed the native dialog; reopen so edits aren't lost.
+				taskDetailsDialogRef.value?.show();
 				return;
 			}
+			if (priorityChanged && refreshTrigger) refreshTrigger.value++;
 		}
 		taskDetailsTask.value = null;
-		notesDraft.value = '';
-		taskNotesLoadError.value = false;
-		priorityDraft.value = '';
-		prioritySliderValue.value = 0;
 	}
 
-	async function saveTaskNotes() {
-		if (!taskDetailsTask.value?.id || !window.client) return;
+	async function saveTaskNotes(taskId) {
 		await window.client.setTaskMetadata({
-			taskId: taskDetailsTask.value.id,
+			taskId,
 			field: 'notes',
 			value: notesDraft.value ?? '',
 		});
+		loadedNotes = notesDraft.value ?? '';
 	}
 
-	async function saveTaskPriority() {
-		if (!taskDetailsTask.value?.id || !window.client) return;
+	async function saveTaskPriority(taskId) {
 		const v = prioritySliderValue.value;
 		const val = v >= 1 && v <= 26 ? String.fromCharCode(64 + v) : '';
 		await window.client.setTaskMetadata({
-			taskId: taskDetailsTask.value.id,
+			taskId,
 			field: 'priority',
 			value: val,
 		});
-		if (refreshTrigger) refreshTrigger.value++;
+		loadedPrioritySlider = v;
 	}
 
 	function formatWaitForInput(isoStr) {
@@ -1170,49 +1258,96 @@
 		const row = items.value[focusedIndex.value];
 		selectedTaskForSubtask.value = row ? { id: row.task.id, content: row.task.content || '' } : null;
 	}, { immediate: true });
-	watch([() => props.listId, () => props.searchQuery], load);
-	watch(() => props.listId, (id) => {
-		if (id) fetchListTitle();
-	}, { immediate: true });
-	watch(refreshTrigger, load);
+	watch([() => props.listId, () => props.searchQuery], () => { hasLoadedOnce = false; load(); });
+	watch([() => props.listId, allLists], syncListTitle, { immediate: true });
+	watch(refreshTrigger, refresh);
 	watch(displayMode, () => { if (!props.searchQuery) updateItems(); });
 	watch([allItems, collapsedParentIds], () => { if (!props.searchQuery && allItems.value.length) updateItems(); });
-	async function loadAllListsForMove() {
-		if (!window.client) return;
+	// Root tasks carry their list as parentId; subtasks live in the list being viewed.
+	function currentTaskListId(task) {
+		if (task?.parentType === 'list' && task.parentId) return task.parentId;
+		return props.listId || '';
+	}
+
+	function initMoveTarget() {
+		const currentListId = currentTaskListId(taskDetailsTask.value);
+		moveTargetListId.value = currentListId && allLists.value.some((l) => l.id === currentListId)
+			? currentListId
+			: (allLists.value[0]?.id ?? '');
+	}
+
+	// Returns true on success. Search results stay in place (they span lists);
+	// in a list view the row animates out.
+	async function moveTaskToList(task, targetId) {
+		if (!task?.id || !targetId || !window.client) return false;
 		try {
-			const res = await window.client.getLists({});
-			allLists.value = res.lists || [];
-			const task = taskDetailsTask.value;
-			const currentListId = task?.parent_type === 'list' ? task?.parent_id : null;
-			moveTargetListId.value = currentListId && allLists.value.some((l) => l.id === currentListId)
-				? currentListId
-				: (allLists.value[0]?.id ?? '');
-		} catch {
-			allLists.value = [];
-			moveTargetListId.value = '';
+			await window.client.moveTask({ taskId: task.id, targetListId: targetId });
+			const title = allLists.value.find((l) => l.id === targetId)?.title;
+			showToast(title ? `Task moved to ${title}` : 'Task moved');
+			if (!props.searchQuery) removeTaskLocally(task.id);
+			if (refreshTrigger) refreshTrigger.value++;
+			return true;
+		} catch (e) {
+			const reason = e?.message || String(e);
+			showToast('Could not move task: ' + reason, 'error');
+			return false;
 		}
 	}
 
 	async function moveTaskToSelectedList() {
 		const task = taskDetailsTask.value;
-		const targetId = moveTargetListId.value;
-		if (!task?.id || !targetId || !window.client) return;
+		if (await moveTaskToList(task, moveTargetListId.value)) closeTaskDetails();
+	}
+
+	const movePickerOptions = computed(() => {
+		if (!taskForMove.value) return [];
+		const current = currentTaskListId(taskForMove.value);
+		const q = movePickerFilter.value.trim().toLowerCase();
+		return allLists.value.filter((l) => l.id !== current && (!q || l.title.toLowerCase().includes(q)));
+	});
+
+	function openMovePicker(task) {
+		const current = currentTaskListId(task);
+		if (!allLists.value.some((l) => l.id !== current)) {
+			showToast('No other lists to move to', 'error');
+			return;
+		}
+		taskForMove.value = task;
+		movePickerFilter.value = '';
+		nextTick(() => movePickerInputRef.value?.focus());
+	}
+
+	function closeMovePicker() {
+		taskForMove.value = null;
+	}
+
+	// ↑/↓ move real focus between the list buttons (Tab works natively);
+	// ↑ from the first returns to the filter box.
+	function focusMoveOption(i) {
+		const n = movePickerOptions.value.length;
+		if (i < 0 || n === 0) {
+			movePickerInputRef.value?.focus();
+			return;
+		}
+		moveOptionRefs[Math.min(i, n - 1)]?.focus();
+	}
+
+	async function confirmMovePicker(list) {
+		const target = list ?? movePickerOptions.value[0];
+		if (!target || movePickerSubmitting) return;
+		movePickerSubmitting = true;
 		try {
-			await window.client.moveTask({ taskId: task.id, targetListId: targetId });
-			showToast('Task moved');
-			closeTaskDetails();
-			load();
-			if (refreshTrigger) refreshTrigger.value++;
-		} catch (e) {
-			const reason = e?.message || String(e);
-			showToast('Could not move task: ' + reason, 'error');
+			const task = taskForMove.value;
+			if (await moveTaskToList(task, target.id)) closeMovePicker();
+		} finally {
+			movePickerSubmitting = false;
 		}
 	}
 
 	watch(taskDetailsTask, (task) => {
 		if (task) {
 			loadTaskNotes();
-			loadAllListsForMove();
+			initMoveTarget();
 		} else {
 			notesDraft.value = '';
 			taskNotesLoadError.value = false;
@@ -1304,6 +1439,33 @@
 	}
 	li.task-row-offline-only {
 		border-left: 3px solid #f59e0b;
+	}
+
+	.task-list {
+		position: relative;
+	}
+	.task-row-move,
+	.task-row-enter-active,
+	.task-row-leave-active {
+		transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease;
+	}
+	.task-row-enter-from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+	.task-row-leave-to {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+	.task-row-leave-active {
+		z-index: 0;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.task-row-move,
+		.task-row-enter-active,
+		.task-row-leave-active {
+			transition: none;
+		}
 	}
 
 	li.task-row {
@@ -1521,31 +1683,6 @@
 		margin: 0;
 	}
 
-	.confirm-overlay {
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.4);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 1000;
-	}
-	.task-details-dialog {
-		background: #fff;
-		border-radius: 0.5rem;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-		padding: 1.25rem;
-		min-width: 22rem;
-		max-width: 90vw;
-		max-height: 90vh;
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	.task-details-title {
-		margin: 0;
-		font-size: 1.1rem;
-	}
 	.task-details-content {
 		margin: 0;
 		color: #333;
@@ -1593,12 +1730,6 @@
 		resize: vertical;
 		min-height: 6em;
 	}
-	.task-details-actions {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: 0.25rem;
-	}
 	.task-details-done-btn {
 		padding: 0.35rem 0.5rem;
 		border: none;
@@ -1609,22 +1740,6 @@
 		justify-content: center;
 		gap: 0.35rem;
 	}
-	.task-details-close-btn {
-		padding: 0.4rem 0.75rem;
-		border-radius: 0.35rem;
-		border: 1px solid #ccc;
-		font-size: 0.9rem;
-		cursor: pointer;
-	}
-	.task-details-close-btn:hover {
-		background: #f5f5f5;
-	}
-	.wait-dialog-field label {
-		display: block;
-		margin-bottom: 0.35rem;
-		font-size: 0.9rem;
-		color: #555;
-	}
 	.wait-datetime-input {
 		width: 100%;
 		box-sizing: border-box;
@@ -1633,57 +1748,44 @@
 		border-radius: 0.35rem;
 		font-size: 0.95rem;
 	}
-	.wait-dialog-actions .task-details-close-btn:last-child {
-		margin-left: auto;
+	.move-picker-filter {
+		width: 100%;
+		box-sizing: border-box;
+	}
+	.move-picker-options {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		max-height: 16rem;
+		overflow-y: auto;
+		/* room for femtocrank's focus-visible outline inside the scroll box */
+		padding: 4px;
+		margin: -4px;
+	}
+	.move-picker-option {
+		width: 100%;
+		text-align: left;
+	}
+	.move-picker-empty {
+		font-style: italic;
+	}
+	.move-picker-hint {
+		margin: 0;
 	}
 	.wait-dialog-shortcuts {
 		display: flex;
 		gap: 0.5rem;
 		flex-wrap: wrap;
 	}
-	.wait-shortcut-btn {
-		padding: 0.35rem 0.6rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
-		background: #fff;
-		font-size: 0.9rem;
-		cursor: pointer;
-	}
-	.wait-shortcut-btn:hover {
-		background: #f5f5f5;
-	}
-	.confirm-dialog {
-		background: #fff;
-		border-radius: 0.5rem;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-		padding: 1.25rem;
-		min-width: 18rem;
-		max-width: 90vw;
-	}
-	.confirm-title {
-		margin: 0 0 0.5rem 0;
-		font-size: 1.1rem;
+	.dialog-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
 	}
 	.confirm-message {
-		margin: 0 0 1.25rem 0;
+		margin: 0;
 		color: #555;
 		font-size: 0.95rem;
-	}
-	.confirm-actions {
-		display: flex;
-		justify-content: flex-end;
-		gap: 0.5rem;
-	}
-	.confirm-btn {
-		padding: 0.4rem 0.75rem;
-		border-radius: 0.35rem;
-		border: 1px solid #ccc;
-		font-size: 0.9rem;
-		cursor: pointer;
-		background: #fff;
-	}
-	.confirm-btn.confirm-cancel:hover {
-		background: #f0f0f0;
 	}
 
 	.list-hidden-footer {
@@ -1714,36 +1816,6 @@
 		background: #f5f5f5;
 	}
 
-	.list-options-overlay {
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.4);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 1000;
-	}
-	.list-options-dialog {
-		background: #fff;
-		border-radius: 0.5rem;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-		padding: 1.25rem;
-		min-width: 20rem;
-		max-width: 90vw;
-	}
-	.list-options-title {
-		margin: 0 0 1rem 0;
-		font-size: 1.1rem;
-	}
-	.list-options-rename {
-		margin-bottom: 1rem;
-	}
-	.list-options-rename label {
-		display: block;
-		margin-bottom: 0.35rem;
-		font-size: 0.9rem;
-		color: #555;
-	}
 	.list-rename-input {
 		width: 100%;
 		box-sizing: border-box;
@@ -1753,69 +1825,12 @@
 		font-size: 0.95rem;
 		margin-bottom: 0.5rem;
 	}
-	.list-options-action-btn {
-		padding: 0.35rem 0.6rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
-		background: #fff;
-		font-size: 0.9rem;
-		cursor: pointer;
-	}
-	.list-options-action-btn:hover {
-		background: #f0f0f0;
-	}
 	.list-options-delete {
 		margin-bottom: 1rem;
-	}
-	.list-options-delete-btn {
-		padding: 0.35rem 0.6rem;
-		border: 1px solid #c00;
-		border-radius: 0.35rem;
-		background: #fff;
-		color: #c00;
-		font-size: 0.9rem;
-		cursor: pointer;
-	}
-	.list-options-delete-btn:hover {
-		background: #ffe0e0;
 	}
 	.list-options-delete-confirm {
 		margin: 0.5rem 0 0 0;
 		font-size: 0.85rem;
 		color: #555;
-	}
-	.confirm-delete-list-btn {
-		margin-left: 0.25rem;
-		padding: 0.2rem 0.4rem;
-		background: #c00;
-		color: #fff;
-		border: none;
-		border-radius: 0.25rem;
-		cursor: pointer;
-		font-size: 0.85rem;
-	}
-	.cancel-delete-list-btn {
-		margin-left: 0.25rem;
-		padding: 0.2rem 0.4rem;
-		background: #eee;
-		border: 1px solid #ccc;
-		border-radius: 0.25rem;
-		cursor: pointer;
-		font-size: 0.85rem;
-	}
-	.list-options-dialog-actions {
-		display: flex;
-		justify-content: flex-end;
-	}
-	.list-options-close {
-		padding: 0.4rem 0.75rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
-		background: #fff;
-		font-size: 0.9rem;
-		cursor: pointer;
-	}
-	.list-options-close:hover {
-		background: #f0f0f0;
 	}
 </style>
