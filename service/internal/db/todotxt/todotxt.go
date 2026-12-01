@@ -449,8 +449,11 @@ func (d *TodoTxt) resolveTaskMetadataField(t *Task, field string) string {
 }
 
 func (d *TodoTxt) dbTaskFromTask(t *Task) db.DBTask {
-	id := t.Metadata["id"]
-	return taskToDB(t, countSubtasks(d.tasks, id), fileMetadata{
+	return d.dbTaskFromTaskWithCount(t, countSubtasks(d.tasks, t.Metadata["id"]))
+}
+
+func (d *TodoTxt) dbTaskFromTaskWithCount(t *Task, subcount int32) db.DBTask {
+	return taskToDB(t, subcount, fileMetadata{
 		waitUntil: d.resolveTaskMetadataField(t, "wait"),
 		dueDate:   d.resolveTaskMetadataField(t, "due"),
 		notes:     d.resolveTaskMetadataField(t, "notes"),
@@ -553,6 +556,74 @@ func (d *TodoTxt) GetSubtasks(itemId string) ([]db.DBTask, error) {
 		out = append(out, d.dbTaskFromTask(t))
 	}
 	return out, nil
+}
+
+// GetTaskTree returns the open tasks under a list or task in one pass over
+// d.tasks, instead of a GetSubtasks scan (plus a countSubtasks scan per task)
+// for every node in the tree.
+func (d *TodoTxt) GetTaskTree(parentId string, parentType string) ([]db.DBTask, map[string][]string, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	w := &taskTreeWalker{
+		d:        d,
+		children: make(map[string][]*Task),
+		counts:   make(map[string]int32),
+		tree:     make(map[string][]string),
+		visited:  make(map[string]bool),
+	}
+	w.index(parentId)
+	roots := w.listRoots
+	if parentType == "task" {
+		roots = w.children[parentId]
+	}
+	w.visit(parentId, roots)
+	return w.out, w.tree, nil
+}
+
+type taskTreeWalker struct {
+	d         *TodoTxt
+	children  map[string][]*Task
+	counts    map[string]int32
+	listRoots []*Task
+	tree      map[string][]string
+	visited   map[string]bool
+	out       []db.DBTask
+}
+
+// index groups open tasks by parent, counts them, and collects root tasks of listId.
+func (w *taskTreeWalker) index(listId string) {
+	for _, t := range w.d.tasks {
+		if t.Completed {
+			continue
+		}
+		if p := t.Metadata["parent"]; p != "" {
+			w.children[p] = append(w.children[p], t)
+			w.counts[p]++
+		} else if isRootTaskInList(t, listId) {
+			w.listRoots = append(w.listRoots, t)
+		}
+	}
+}
+
+// visit appends a node's children, then descends into each, matching the order
+// of the recursive GetTasks/GetSubtasks walk.
+func (w *taskTreeWalker) visit(nodeId string, kids []*Task) {
+	if w.visited[nodeId] {
+		return // guard against parent cycles in hand-edited files
+	}
+	w.visited[nodeId] = true
+	start := len(w.out)
+	ids := make([]string, 0, len(kids))
+	for _, k := range kids {
+		dt := w.d.dbTaskFromTaskWithCount(k, w.counts[k.Metadata["id"]])
+		w.out = append(w.out, dt)
+		ids = append(ids, dt.ID)
+	}
+	w.tree[nodeId] = ids
+	for i, k := range kids {
+		w.visit(w.out[start+i].ID, w.children[k.Metadata["id"]])
+	}
 }
 
 func countRootTasksByList(tasks []*Task) map[string]int32 {

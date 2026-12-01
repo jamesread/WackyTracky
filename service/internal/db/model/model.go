@@ -76,6 +76,14 @@ type TaskMover interface {
 	MoveTask(taskId string, targetListId string) error
 }
 
+// TaskTreeGetter is optionally implemented by backends that can return a whole
+// task subtree in one call. tasks lists each level's children before descending
+// into them (the same order as walking GetTasks/GetSubtasks recursively), and
+// tree maps every visited parent ID (including leaves) to its child IDs in order.
+type TaskTreeGetter interface {
+	GetTaskTree(parentId string, parentType string) (tasks []DBTask, tree map[string][]string, err error)
+}
+
 // TaskReparenter is optionally implemented by backends that can make a task a subtask of another.
 type TaskReparenter interface {
 	ReparentTask(taskId string, parentTaskId string) error
