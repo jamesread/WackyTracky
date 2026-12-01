@@ -1,39 +1,33 @@
 <template>
-	<Teleport to="body">
-		<div
-			v-if="modelValue"
-			class="create-list-dialog-overlay"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="create-list-title"
-			@click.self="cancel"
-		>
-			<div class="create-list-dialog">
-				<h2 id="create-list-title">New list</h2>
-				<FormLayout @submit.prevent="submit">
-					<FormField label="List name" for="create-list-name">
-						<input
-							id="create-list-name"
-							v-model="title"
-							type="text"
-							autofocus
-							required
-							placeholder="Enter list name"
-						/>
-					</FormField>
-					<p v-if="error" class="inline-notification error">{{ error }}</p>
-					<template #actions>
-						<button type="button" class="neutral" @click="cancel">Cancel</button>
-						<button type="submit" class="good" :disabled="!title.trim()">Create</button>
-					</template>
-				</FormLayout>
-			</div>
-		</div>
-	</Teleport>
+	<Dialog
+		:open="modelValue"
+		title="New list"
+		size="small"
+		@update:open="emit('update:modelValue', $event)"
+	>
+		<FormLayout :id="formId" @submit.prevent="submit">
+			<FormField label="List name" :for="inputId">
+				<input
+					:id="inputId"
+					v-model="title"
+					type="text"
+					autofocus
+					required
+					placeholder="Enter list name"
+				/>
+			</FormField>
+			<p v-if="error" class="inline-notification error">{{ error }}</p>
+		</FormLayout>
+		<template #actions>
+			<button type="button" class="neutral" @click="cancel">Cancel</button>
+			<button type="submit" :form="formId" class="good" :disabled="!title.trim()">Create</button>
+		</template>
+	</Dialog>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
+import Dialog from 'picocrank/vue/components/Dialog.vue';
 import FormField from 'picocrank/vue/components/FormField.vue';
 import FormLayout from 'picocrank/vue/components/FormLayout.vue';
 
@@ -42,6 +36,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue', 'created']);
+
+const uid = useId();
+const formId = `create-list-form-${uid}`;
+const inputId = `create-list-name-${uid}`;
 
 const title = ref('');
 const error = ref('');
@@ -74,28 +72,3 @@ async function submit() {
 }
 </script>
 
-<style scoped>
-.create-list-dialog-overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.4);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 1000;
-}
-
-.create-list-dialog {
-	background: var(--section-bg-color, #fff);
-	border-radius: 0.8em;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-	min-width: 320px;
-	max-width: 90vw;
-	padding: 1.25rem;
-}
-
-.create-list-dialog h2 {
-	margin: 0 0 1rem;
-	font-size: 1.25rem;
-}
-</style>
