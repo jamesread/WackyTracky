@@ -276,6 +276,9 @@ message GetStatusResponse {
 	// Task backend driver from config (database.driver). Only set when the
 	// caller may view system status (superuser, system.logs, or control-panel privileges).
 	string database_driver = 9;
+	// The user's chosen display name (User Preferences); empty when unset, in
+	// which case clients show username.
+	string display_name = 10;
 }
 
 message LoginWithUsernameAndPasswordRequest {
@@ -301,6 +304,24 @@ message ChangePasswordRequest {
 
 message ChangePasswordResponse {
 	StandardResponse standard_response = 1;
+}
+
+// Self-service preferences for the authenticated user (never another user's).
+message GetUserPreferencesRequest {}
+
+message GetUserPreferencesResponse {
+	// Empty when unset; the header then shows the username.
+	string display_name = 1;
+}
+
+message SaveUserPreferencesRequest {
+	// Trimmed; empty clears it (fall back to username). At most 64 characters.
+	string display_name = 1;
+}
+
+message SaveUserPreferencesResponse {
+	StandardResponse standard_response = 1;
+	string display_name = 2;
 }
 
 message UserAccount {
@@ -555,6 +576,8 @@ service WackyTrackyClientService {
 	rpc LoginWithUsernameAndPassword(LoginWithUsernameAndPasswordRequest) returns (LoginWithUsernameAndPasswordResponse) {}
 	rpc Logout(LogoutRequest) returns (LogoutResponse) {}
 	rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse) {}
+	rpc GetUserPreferences(GetUserPreferencesRequest) returns (GetUserPreferencesResponse) {}
+	rpc SaveUserPreferences(SaveUserPreferencesRequest) returns (SaveUserPreferencesResponse) {}
 
 	rpc GetUsers(GetUsersRequest) returns (GetUsersResponse) {}
 	rpc GetUser(GetUserRequest) returns (GetUserResponse) {}

@@ -993,6 +993,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/wackytracky.clientapi.v1.GetUserGroupRbacRolesResponse'
+  /api/wackytracky.clientapi.v1.WackyTrackyClientService/GetUserPreferences:
+    post:
+      tags:
+        - wackytracky.clientapi.v1.WackyTrackyClientService
+      summary: GetUserPreferences
+      operationId: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserPreferences
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/wackytracky.clientapi.v1.GetUserPreferencesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/wackytracky.clientapi.v1.GetUserPreferencesResponse'
   /api/wackytracky.clientapi.v1.WackyTrackyClientService/GetUserRbacRoles:
     post:
       tags:
@@ -1679,6 +1717,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/wackytracky.clientapi.v1.RuleTestResponse'
+  /api/wackytracky.clientapi.v1.WackyTrackyClientService/SaveUserPreferences:
+    post:
+      tags:
+        - wackytracky.clientapi.v1.WackyTrackyClientService
+      summary: SaveUserPreferences
+      operationId: wackytracky.clientapi.v1.WackyTrackyClientService.SaveUserPreferences
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/wackytracky.clientapi.v1.SaveUserPreferencesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/wackytracky.clientapi.v1.SaveUserPreferencesResponse'
   /api/wackytracky.clientapi.v1.WackyTrackyClientService/SearchTasks:
     post:
       tags:
@@ -2601,6 +2677,12 @@ components:
           description: |-
             Task backend driver from config (database.driver). Only set when the
              caller may view system status (superuser, system.logs, or control-panel privileges).
+        displayName:
+          type: string
+          title: display_name
+          description: |-
+            The user's chosen display name (User Preferences); empty when unset, in
+             which case clients show username.
       title: GetStatusResponse
       additionalProperties: false
     wackytracky.clientapi.v1.GetTagsRequest:
@@ -2700,6 +2782,20 @@ components:
             format: int32
           title: role_ids
       title: GetUserGroupRbacRolesResponse
+      additionalProperties: false
+    wackytracky.clientapi.v1.GetUserPreferencesRequest:
+      type: object
+      title: GetUserPreferencesRequest
+      additionalProperties: false
+      description: Self-service preferences for the authenticated user (never another user's).
+    wackytracky.clientapi.v1.GetUserPreferencesResponse:
+      type: object
+      properties:
+        displayName:
+          type: string
+          title: display_name
+          description: Empty when unset; the header then shows the username.
+      title: GetUserPreferencesResponse
       additionalProperties: false
     wackytracky.clientapi.v1.GetUserRbacRolesRequest:
       type: object
@@ -3181,6 +3277,27 @@ components:
           title: eval_error
           description: set when compiles is true but eval failed
       title: RuleTestResponse
+      additionalProperties: false
+    wackytracky.clientapi.v1.SaveUserPreferencesRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+          title: display_name
+          description: Trimmed; empty clears it (fall back to username). At most 64 characters.
+      title: SaveUserPreferencesRequest
+      additionalProperties: false
+    wackytracky.clientapi.v1.SaveUserPreferencesResponse:
+      type: object
+      properties:
+        standardResponse:
+          allOf:
+            - $ref: '#/components/schemas/wackytracky.clientapi.v1.StandardResponse'
+          title: standard_response
+        displayName:
+          type: string
+          title: display_name
+      title: SaveUserPreferencesResponse
       additionalProperties: false
     wackytracky.clientapi.v1.SavedSearch:
       type: object

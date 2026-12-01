@@ -63,6 +63,10 @@ func OpenMemory() (*SQLite, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if _, err := db.ExecContext(context.Background(), userPreferencesSchema); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	return &SQLite{db: db, SQLite: iamsqlite.New(db)}, nil
 }
 
