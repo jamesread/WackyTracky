@@ -172,9 +172,9 @@
 					<dt><kbd>y</kbd> <kbd>y</kbd></dt>
 					<dd>Yank (copy) task</dd>
 					<dt><kbd>x</kbd> <kbd>x</kbd></dt>
-					<dd>Cut task (paste moves it as a subtask of the focused row)</dd>
+					<dd>Cut task (to move it with <kbd>p</kbd>; works across lists)</dd>
 					<dt><kbd>p</kbd></dt>
-					<dd>Paste (create task from clipboard; cut removes the original)</dd>
+					<dd>Paste: moves cut tasks under the focused row, or to this list if none is focused (keeping notes, dates and subtasks); pastes a copy of yanked tasks</dd>
 					<dt><kbd>Shift</kbd> + <kbd>M</kbd></dt>
 					<dd>Move selected task to another list</dd>
 					<dt><kbd>w</kbd> or <kbd>W</kbd></dt>

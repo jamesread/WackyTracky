@@ -31,7 +31,7 @@
 					v-for="(row, index) in items"
 					:key="row.task.id"
 					class="task-row"
-					:class="{ 'task-row-editing': currentEditingId === row.task.id, 'task-row-focused': !currentEditingId && focusedIndex === index, 'task-row-subtask': displayMode === 'hierarchy' && row.depth > 0, 'task-row-project': displayMode === 'hierarchy' && row.task.countSubitems > 0, 'task-row-yanked': clipboardTask?.mode === 'yank' && row.task.id === clipboardTask.id, 'task-row-cut': clipboardTask?.mode === 'cut' && row.task.id === clipboardTask.id, 'task-row-waiting': isFutureWait(row.task), 'task-row-offline-only': isOfflineTask(row.task) }"
+					:class="{ 'task-row-editing': currentEditingId === row.task.id, 'task-row-focused': !currentEditingId && focusedIndex === index, 'task-row-subtask': displayMode === 'hierarchy' && row.depth > 0, 'task-row-project': displayMode === 'hierarchy' && row.task.countSubitems > 0, 'task-row-yanked': clipboardMode(row.task.id) === 'yank', 'task-row-cut': clipboardMode(row.task.id) === 'cut', 'task-row-waiting': isFutureWait(row.task), 'task-row-offline-only': isOfflineTask(row.task) }"
 					:style="displayMode === 'hierarchy' && row.depth > 0 ? { marginLeft: row.depth * 2.25 + 'rem' } : {}"
 					@dblclick="currentEditingId !== row.task.id && injectedStartEdit(row.task)"
 					@contextmenu.prevent="onTaskContextMenu(row.task)"
@@ -259,6 +259,7 @@
 	import { useSettings } from '../composables/useSettings.js';
 	import { getCachedList, getOfflineTasks, getOfflineEdits, INBOX_LIST_ID } from '../../../js/modules/offlineStorage.js';
 	import { describeApiError } from '../../../js/modules/apiError.js';
+	import { taskClipboard, setTaskClipboard, clearTaskClipboard, clipboardMode, pasteTarget } from '../../../js/modules/taskClipboard.js';
 
 	const router = useRouter();
 	const { formatDateDisplay, zenMode } = useSettings();
@@ -328,7 +329,6 @@
 	const ddLastKey = ref(null);
 	const ddLastTime = ref(0);
 	const DD_TIMEOUT_MS = 500;
-	const clipboardTask = ref(null);
 
 	const sectionTitle = computed(() => {
 		if (props.searchQuery) return 'Search results';
@@ -814,7 +814,7 @@
 				e.preventDefault();
 				ddLastKey.value = null;
 				const row = items.value[focusedIndex.value];
-				if (row) clipboardTask.value = { id: row.task.id, content: row.task.content, mode: 'yank' };
+				if (row) setTaskClipboard('yank', [row.task]);
 				return;
 			}
 			ddLastKey.value = 'y';
@@ -826,7 +826,7 @@
 				e.preventDefault();
 				ddLastKey.value = null;
 				const row = items.value[focusedIndex.value];
-				if (row) clipboardTask.value = { id: row.task.id, content: row.task.content, mode: 'cut' };
+				if (row) setTaskClipboard('cut', [row.task]);
 				return;
 			}
 			ddLastKey.value = 'x';
@@ -857,37 +857,7 @@
 		if (e.key === 'p') {
 			e.preventDefault();
 			ddLastKey.value = null;
-			if (clipboardTask.value && isOnline.value && window.client) {
-				const clip = clipboardTask.value;
-				const row = items.value[focusedIndex.value];
-				const parentTaskId = row ? row.task.id : '';
-				if (clip.mode === 'cut' && parentTaskId === clip.id) {
-					showToast('Cannot paste a cut task under itself', 'error');
-					return;
-				}
-				window.client.createTask({
-					content: clip.content,
-					parentListId: props.listId || '',
-					parentTaskId,
-				}).then(async () => {
-					if (clip.mode === 'cut') {
-						try {
-							await window.client.doneTask({ id: clip.id });
-							clipboardTask.value = null;
-							showToast('Task moved');
-						} catch (err) {
-							const reason = err?.message || String(err);
-							showToast('Task pasted but could not remove original: ' + reason, 'error');
-						}
-					} else {
-						showToast('Task added');
-					}
-					if (refreshTrigger) refreshTrigger.value++;
-				}).catch((err) => {
-					const reason = err?.message || String(err);
-					showToast('Could not add task: ' + reason, 'error');
-				});
-			}
+			pasteClipboard();
 			return;
 		}
 		if (e.key === 'r' && len > 0) {
@@ -912,6 +882,48 @@
 			const row = items.value[focusedIndex.value];
 			focusAddTaskInput(row ? row.task.id : null);
 		}
+	}
+
+	// p: a cut is a real move (MoveTask keeps ID, notes, dates and subtasks),
+	// under the focused row or to this list's top level; a yank pastes copies.
+	async function pasteClipboard() {
+		const clip = taskClipboard.value;
+		if (!clip || !isOnline.value || !window.client) return;
+		const row = items.value[focusedIndex.value];
+		if (clip.mode === 'cut') {
+			const target = pasteTarget(clip, row?.task.id ?? '', props.listId);
+			if (target.error) {
+				showToast(target.error, 'error');
+				return;
+			}
+			let moved = 0;
+			try {
+				for (const t of clip.tasks) {
+					await window.client.moveTask({ taskId: t.id, ...target });
+					moved++;
+				}
+				clearTaskClipboard();
+				showToast(moved === 1 ? 'Task moved' : `${moved} tasks moved`);
+			} catch (err) {
+				// Keep the not-yet-moved tasks on the clipboard so the user can retry.
+				setTaskClipboard('cut', clip.tasks.slice(moved));
+				showToast(describeApiError(err, 'Could not move task'), 'error');
+			}
+			if (moved && refreshTrigger) refreshTrigger.value++;
+			return;
+		}
+		const parentTaskId = row ? row.task.id : '';
+		let added = 0;
+		try {
+			for (const t of clip.tasks) {
+				await window.client.createTask({ content: t.content, parentListId: props.listId || '', parentTaskId });
+				added++;
+			}
+			showToast(added === 1 ? 'Task added' : `${added} tasks added`);
+		} catch (err) {
+			showToast(describeApiError(err, 'Could not add task'), 'error');
+		}
+		if (added && refreshTrigger) refreshTrigger.value++;
 	}
 
 	// Title comes from the lists App already fetched for the nav.
