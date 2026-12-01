@@ -23,6 +23,7 @@ const MyPermissions = () => import('../resources/vue/views/MyPermissions.vue');
 const ApiKeysAdmin = () => import('../resources/vue/views/ApiKeysAdmin.vue');
 const UserControlPanel = () => import('../resources/vue/views/UserControlPanel.vue');
 const ChangePassword = () => import('../resources/vue/views/ChangePassword.vue');
+const UserPreferences = () => import('../resources/vue/views/UserPreferences.vue');
 import { fetchAppStatus } from './modules/appStatus.js';
 import {
 	canAccessControlPanelFromStatus,
@@ -115,6 +116,15 @@ const routes = [
 		component: UserControlPanel,
 		meta: {
 			title: 'User Control Panel',
+			requiresAuth: true,
+		},
+	},
+	{
+		name: 'userPreferences',
+		path: '/user-control-panel/preferences',
+		component: UserPreferences,
+		meta: {
+			title: 'User Preferences',
 			requiresAuth: true,
 		},
 	},

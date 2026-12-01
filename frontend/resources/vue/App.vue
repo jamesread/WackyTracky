@@ -261,7 +261,8 @@ const appStatus = useAppStatus();
 const appInit = useAppInit();
 const authReady = ref(false);
 const isLoggedIn = computed(() => Boolean(appStatus.status?.isLoggedIn));
-const username = computed(() => (isLoggedIn.value ? (appStatus.status?.username || '') : ''));
+// Header shows the user's chosen display name (User Preferences), else the username.
+const username = computed(() => (isLoggedIn.value ? (appStatus.status?.displayName || appStatus.status?.username || '') : ''));
 const initShowFooter = computed(() => appInit.init?.showFooter !== false);
 const initShowVersionNumber = computed(() => appInit.init?.showVersionNumber !== false);
 const initShowNewVersions = computed(() => Boolean(appInit.init?.showNewVersions));

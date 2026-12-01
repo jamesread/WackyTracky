@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import {
 	DashboardSquareSettingIcon,
 	Key01Icon,
+	Settings01Icon,
 	UserShield01Icon,
 } from '@hugeicons/core-free-icons'
 import {
@@ -41,6 +42,11 @@ function setupQuickActions() {
 	const nav = navRef.value
 	if (!nav) return
 	nav.clearNavigationLinks()
+	nav.addCallback('User Preferences', () => router.push({ name: 'userPreferences' }), {
+		icon: Settings01Icon,
+		name: 'user-preferences',
+		description: 'Change your display name',
+	})
 	nav.addCallback('Change Password', () => router.push({ name: 'changePassword' }), {
 		icon: Key01Icon,
 		name: 'change-password',
@@ -111,10 +117,14 @@ onMounted(() => {
 			</button>
 		</template>
 
-		<h3>{{ userData.username }}</h3>
+		<h3>{{ userData.displayName || userData.username }}</h3>
 		<dl class="account-info">
 			<dt>Username</dt>
 			<dd>{{ userData.username }}</dd>
+			<template v-if="userData.displayName">
+				<dt>Display name</dt>
+				<dd>{{ userData.displayName }}</dd>
+			</template>
 			<dt v-if="userData.accountCreatedAt || userData.createdAt">Account created</dt>
 			<dd v-if="userData.accountCreatedAt || userData.createdAt">
 				{{ formatDate(userData.accountCreatedAt || userData.createdAt) }}
