@@ -36,11 +36,11 @@ type DBTask struct {
 	Priority      string
 	DueDate       string
 	Notes         string
-	Completed     bool
 	CompletedAt   string
 	Tags          []string
 	Contexts      []string
 	CountSubitems int32
+	Completed     bool
 }
 
 // SavedSearch is used by backends that support saved searches (e.g. todotxt).

@@ -653,10 +653,10 @@ func TestTodoTxt_ReparentTaskErrors(t *testing.T) {
 	childID, err := d.CreateTask("child", "inbox", taskID)
 	require.NoError(t, err)
 
-	assert.ErrorIs(t, d.ReparentTask(taskID, taskID), db.ErrInvalidMove)
-	assert.ErrorIs(t, d.ReparentTask(taskID, childID), db.ErrInvalidMove)
-	assert.ErrorIs(t, d.ReparentTask("missing", taskID), db.ErrTaskNotFound)
-	assert.ErrorIs(t, d.ReparentTask(childID, "missing"), db.ErrTaskNotFound)
+	require.ErrorIs(t, d.ReparentTask(taskID, taskID), db.ErrInvalidMove)
+	require.ErrorIs(t, d.ReparentTask(taskID, childID), db.ErrInvalidMove)
+	require.ErrorIs(t, d.ReparentTask("missing", taskID), db.ErrTaskNotFound)
+	require.ErrorIs(t, d.ReparentTask(childID, "missing"), db.ErrTaskNotFound)
 }
 
 func TestTodoTxt_DeleteTaskRemovesTreeAndMetadata(t *testing.T) {
@@ -676,8 +676,8 @@ func TestTodoTxt_DeleteTaskRemovesTreeAndMetadata(t *testing.T) {
 	require.NoError(t, d.DeleteTask(taskID))
 
 	for _, id := range []string{taskID, childID} {
-		task, err := d.GetTask(id)
-		require.NoError(t, err)
+		task, getErr := d.GetTask(id)
+		require.NoError(t, getErr)
 		assert.Nil(t, task, "%s should be deleted", id)
 	}
 	kept, err := d.GetTask(keepID)
