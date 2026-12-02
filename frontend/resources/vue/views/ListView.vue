@@ -21,6 +21,12 @@
 			<p>{{ emptyStateMessage }}</p>
 		</div>
 		<div v-else class="task-list-container">
+			<div v-if="visualAnchorId" class="visual-mode-bar" role="status" aria-live="polite">
+				<strong>-- VISUAL --</strong> {{ taskCount(visualSelection.length) }} selected
+				<span class="visual-mode-keys">
+					<kbd>d</kbd> done · <kbd>x</kbd> cut · <kbd>y</kbd> yank · <kbd>Shift</kbd>+<kbd>M</kbd> move · <kbd>Esc</kbd> cancel
+				</span>
+			</div>
 			<TransitionGroup
 				tag="ul"
 				name="task-row"
@@ -31,7 +37,7 @@
 					v-for="(row, index) in items"
 					:key="row.task.id"
 					class="task-row"
-					:class="{ 'task-row-editing': currentEditingId === row.task.id, 'task-row-focused': !currentEditingId && focusedIndex === index, 'task-row-subtask': displayMode === 'hierarchy' && row.depth > 0, 'task-row-project': displayMode === 'hierarchy' && row.task.countSubitems > 0, 'task-row-yanked': clipboardMode(row.task.id) === 'yank', 'task-row-cut': clipboardMode(row.task.id) === 'cut', 'task-row-waiting': isFutureWait(row.task), 'task-row-offline-only': isOfflineTask(row.task) }"
+					:class="{ 'task-row-editing': currentEditingId === row.task.id, 'task-row-focused': !currentEditingId && focusedIndex === index, 'task-row-subtask': displayMode === 'hierarchy' && row.depth > 0, 'task-row-project': displayMode === 'hierarchy' && row.task.countSubitems > 0, 'task-row-selected': visualSelectedIds.has(row.task.id), 'task-row-yanked': clipboardMode(row.task.id) === 'yank', 'task-row-cut': clipboardMode(row.task.id) === 'cut', 'task-row-waiting': isFutureWait(row.task), 'task-row-offline-only': isOfflineTask(row.task) }"
 					:style="displayMode === 'hierarchy' && row.depth > 0 ? { marginLeft: row.depth * 2.25 + 'rem' } : {}"
 					@dblclick="currentEditingId !== row.task.id && injectedStartEdit(row.task)"
 					@contextmenu.prevent="onTaskContextMenu(row.task)"
@@ -181,10 +187,10 @@
 				</FormLayout>
 			</div>
 		</Dialog>
-		<Dialog :open="!!taskForMove" title="Move to list" size="small" @update:open="(v) => { if (!v) closeMovePicker(); }">
-			<template v-if="taskForMove">
+		<Dialog :open="!!tasksForMove" title="Move to list" size="small" @update:open="(v) => { if (!v) closeMovePicker(); }">
+			<template v-if="tasksForMove">
 				<div class="dialog-stack">
-					<p class="task-details-content">{{ taskForMove.content }}</p>
+					<p class="task-details-content">{{ tasksSummary(tasksForMove) }}</p>
 					<input
 						ref="movePickerInputRef"
 						v-model="movePickerFilter"
@@ -215,10 +221,10 @@
 				</div>
 			</template>
 		</Dialog>
-		<Dialog :open="!!pendingDoneTask" title="Mark task done?" size="small" @update:open="(v) => { if (!v) pendingDoneTask = null; }">
+		<Dialog :open="!!pendingDoneTasks" :title="doneConfirmTitle" size="small" @update:open="(v) => { if (!v) pendingDoneTasks = null; }">
 			<p class="confirm-message">{{ doneConfirmMessage }}</p>
 			<template #actions>
-				<button type="button" class="neutral" @click="pendingDoneTask = null">Cancel</button>
+				<button type="button" class="neutral" @click="pendingDoneTasks = null">Cancel</button>
 				<button ref="doneConfirmBtnRef" type="button" class="task-details-done-btn good" @click="confirmDone">
 					Done
 					<HugeiconsIcon :icon="CheckmarkBadge01Icon" width="1.25em" height="1.25em" />
@@ -260,6 +266,7 @@
 	import { getCachedList, getOfflineTasks, getOfflineEdits, INBOX_LIST_ID } from '../../../js/modules/offlineStorage.js';
 	import { describeApiError } from '../../../js/modules/apiError.js';
 	import { taskClipboard, setTaskClipboard, clearTaskClipboard, clipboardMode, pasteTarget } from '../../../js/modules/taskClipboard.js';
+	import { selectedTasks, topLevelTasks, taskCount } from '../../../js/modules/visualSelection.js';
 
 	const router = useRouter();
 	const { formatDateDisplay, zenMode } = useSettings();
@@ -270,7 +277,8 @@
 	const loading = ref(false);
 	const searchError = ref(null);
 	const collapsedParentIds = ref([]);
-	const pendingDoneTask = ref(null);
+	// Tasks awaiting the "Mark done?" confirmation (one, or a visual-mode selection).
+	const pendingDoneTasks = ref(null);
 	const doneConfirmBtnRef = ref(null);
 	const taskDetailsDialogRef = ref(null);
 	const taskDetailsTask = ref(null);
@@ -296,7 +304,7 @@
 	const listsChangedTrigger = inject('listsChangedTrigger', ref(0));
 	const moveTargetListId = ref('');
 	// Shift+M quick move picker
-	const taskForMove = ref(null);
+	const tasksForMove = ref(null);
 	const movePickerFilter = ref('');
 	const movePickerInputRef = ref(null);
 	const moveOptionRefs = [];
@@ -326,6 +334,11 @@
 	const selectedTaskForSubtask = inject('selectedTaskForSubtask');
 
 	const focusedIndex = ref(0);
+	// Visual mode (v): selection runs from the anchor row to the focused row.
+	const visualAnchorId = ref(null);
+	const visualAnchorIndex = computed(() => (visualAnchorId.value ? items.value.findIndex((r) => r.task.id === visualAnchorId.value) : -1));
+	const visualSelection = computed(() => selectedTasks(items.value, visualAnchorIndex.value, focusedIndex.value));
+	const visualSelectedIds = computed(() => new Set(visualSelection.value.map((t) => t.id)));
 	const ddLastKey = ref(null);
 	const ddLastTime = ref(0);
 	const DD_TIMEOUT_MS = 500;
@@ -748,14 +761,63 @@
 		items.value = items.value.filter((r) => !drop.has(r.task.id));
 	}
 
+	function exitVisualMode() {
+		visualAnchorId.value = null;
+	}
+
+	// The selection to act on: ancestors cover their subtasks, so drop selected
+	// descendants (acting on both would fail once the ancestor is gone).
+	function visualActionTasks() {
+		const known = new Map(allItems.value.map((r) => [r.task.id, r.task]));
+		for (const t of visualSelection.value) known.set(t.id, t);
+		return topLevelTasks(visualSelection.value, known);
+	}
+
+	// Keys while visual mode is on. Returns true when the key was consumed;
+	// j/k/arrows fall through to normal navigation, which extends the selection.
+	function handleVisualKey(e) {
+		if (e.ctrlKey || e.metaKey || e.altKey) return false;
+		const k = e.key;
+		if (k === 'j' || k === 'k' || k === 'ArrowDown' || k === 'ArrowUp') return false;
+		e.preventDefault();
+		ddLastKey.value = null;
+		if (k === 'Escape' || k === 'v' || k === 'V') {
+			exitVisualMode();
+			return true;
+		}
+		const all = visualSelection.value;
+		if (!all.length) {
+			exitVisualMode();
+			return true;
+		}
+		if (k === 'y') {
+			setTaskClipboard('yank', all);
+			showToast(`Yanked ${taskCount(all.length)}`);
+		} else if (k === 'x') {
+			const tasks = visualActionTasks();
+			setTaskClipboard('cut', tasks);
+			showToast(`Cut ${taskCount(tasks.length)}; press p to paste`);
+		} else if ((k === 'd' || k === 'Delete') && isOnline.value) {
+			pendingDoneTasks.value = visualActionTasks();
+		} else if (k === 'M' && isOnline.value) {
+			openMovePicker(visualActionTasks());
+		} else {
+			return true; // other keys do nothing in visual mode
+		}
+		exitVisualMode();
+		return true;
+	}
+
 	function onListKeydown(e) {
 		// Any open modal <dialog> (ours or App's) holds focus and handles its own keys,
 		// including Escape (native cancel), so list shortcuts must not fire behind it.
 		if (e.target.closest('dialog, input, textarea, select, [contenteditable="true"]')) return;
-		if (listOptionsOpen.value || pendingDoneTask.value || taskDetailsTask.value || taskForWait.value || taskForDue.value || taskForMove.value) return;
+		if (listOptionsOpen.value || pendingDoneTasks.value || taskDetailsTask.value || taskForWait.value || taskForDue.value || tasksForMove.value) return;
 		if (currentEditingId.value) return;
 
 		const len = items.value.length;
+
+		if (visualAnchorId.value && handleVisualKey(e)) return;
 
 		if (e.key === 'Escape') {
 			e.preventDefault();
@@ -771,6 +833,13 @@
 			return;
 		}
 
+		if ((e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			e.preventDefault();
+			ddLastKey.value = null;
+			if (focusedIndex.value < 0) focusedIndex.value = 0;
+			visualAnchorId.value = items.value[focusedIndex.value]?.task.id ?? null;
+			return;
+		}
 		if (e.key === 'j' || e.key === 'ArrowDown') {
 			e.preventDefault();
 			ddLastKey.value = null;
@@ -795,7 +864,7 @@
 				e.preventDefault();
 				ddLastKey.value = null;
 				const row = items.value[focusedIndex.value];
-				if (row) doneTask(row.task.id);
+				if (row) doneTasks([row.task]);
 				return;
 			}
 			ddLastKey.value = 'd';
@@ -806,7 +875,7 @@
 			e.preventDefault();
 			ddLastKey.value = null;
 			const row = items.value[focusedIndex.value];
-			if (row) pendingDoneTask.value = row.task;
+			if (row) pendingDoneTasks.value = [row.task];
 			return;
 		}
 		if (e.key === 'y') {
@@ -837,7 +906,7 @@
 			e.preventDefault();
 			ddLastKey.value = null;
 			const row = items.value[focusedIndex.value];
-			if (row) openMovePicker(row.task);
+			if (row) openMovePicker([row.task]);
 			return;
 		}
 		if ((e.key === 'w' || e.key === 'W') && focusedIndex.value >= 0 && isOnline.value) {
@@ -981,27 +1050,45 @@
 		deleteListConfirm.value = false;
 	}
 
-	async function doneTask(id) {
-		if (!id || !window.client) return;
+	// Complete tasks one by one; on failure keep the rest in the confirm dialog
+	// so the user can retry.
+	async function doneTasks(tasks) {
+		if (!tasks?.length || !window.client) return;
+		let done = 0;
 		try {
-			await window.client.doneTask({ id });
-			if (currentEditingId.value === id) injectedCancelEdit();
-			pendingDoneTask.value = null;
-			removeTaskLocally(id);
-			showToast('Task completed');
-			if (refreshTrigger) refreshTrigger.value++;
+			for (const t of tasks) {
+				await window.client.doneTask({ id: t.id });
+				if (currentEditingId.value === t.id) injectedCancelEdit();
+				removeTaskLocally(t.id);
+				done++;
+			}
+			pendingDoneTasks.value = null;
+			showToast(done === 1 ? 'Task completed' : `${taskCount(done)} completed`);
 		} catch (e) {
-			const reason = e?.message || String(e);
-			showToast('Could not complete task: ' + reason, 'error');
-			// keep confirm dialog open so user can retry
+			if (pendingDoneTasks.value) pendingDoneTasks.value = tasks.slice(done);
+			showToast(describeApiError(e, 'Could not complete task'), 'error');
 		}
+		if (done && refreshTrigger) refreshTrigger.value++;
 	}
 
-	const doneConfirmMessage = computed(() => {
-		if (!pendingDoneTask.value) return '';
-		const c = pendingDoneTask.value.content || '';
-		return c ? `"${c.length > 60 ? c.slice(0, 60) + '…' : c}"` : 'This task';
+	function truncate(text, max = 60) {
+		const c = text || '';
+		return c.length > max ? c.slice(0, max) + '…' : c;
+	}
+
+	// One task: its quoted text. Several: the count and the first few titles.
+	function tasksSummary(tasks) {
+		if (!tasks?.length) return '';
+		if (tasks.length === 1) return tasks[0].content ? `"${truncate(tasks[0].content)}"` : 'This task';
+		const names = tasks.slice(0, 3).map((t) => `"${truncate(t.content, 30)}"`).join(', ');
+		return `${taskCount(tasks.length)}: ${names}${tasks.length > 3 ? ` and ${tasks.length - 3} more` : ''}`;
+	}
+
+	const doneConfirmTitle = computed(() => {
+		const n = pendingDoneTasks.value?.length ?? 0;
+		return n > 1 ? `Mark ${n} tasks done?` : 'Mark task done?';
 	});
+	const doneConfirmMessage = computed(() => tasksSummary(pendingDoneTasks.value));
 
 	function onTaskContextMenu(item) {
 		taskDetailsTask.value = item;
@@ -1236,20 +1323,18 @@
 
 	function openDoneConfirmFromDetails() {
 		if (taskDetailsTask.value) {
-			pendingDoneTask.value = taskDetailsTask.value;
+			pendingDoneTasks.value = [taskDetailsTask.value];
 			closeTaskDetails();
 		}
 	}
 
 	function confirmDone() {
-		if (pendingDoneTask.value) {
-			doneTask(pendingDoneTask.value.id);
-			// pendingDoneTask cleared in doneTask on success; on error we keep dialog open
-		}
+		// Cleared by doneTasks on success; on error the dialog stays open.
+		if (pendingDoneTasks.value) doneTasks(pendingDoneTasks.value);
 	}
 
-	watch(pendingDoneTask, (task) => {
-		if (task) nextTick(() => doneConfirmBtnRef.value?.focus());
+	watch(pendingDoneTasks, (tasks) => {
+		if (tasks) nextTick(() => doneConfirmBtnRef.value?.focus());
 	});
 
 	onMounted(() => {
@@ -1288,49 +1373,62 @@
 			: (allLists.value[0]?.id ?? '');
 	}
 
-	// Returns true on success. Search results stay in place (they span lists);
-	// in a list view the row animates out.
-	async function moveTaskToList(task, targetId) {
-		if (!task?.id || !targetId || !window.client) return false;
+	// Move tasks to a list; returns true when all moved. Search results stay in
+	// place (they span lists); in a list view the rows animate out.
+	async function moveTasksToList(tasks, targetId) {
+		if (!tasks?.length || !targetId || !window.client) return false;
+		let moved = 0;
 		try {
-			await window.client.moveTask({ taskId: task.id, targetListId: targetId });
+			for (const t of tasks) {
+				await window.client.moveTask({ taskId: t.id, targetListId: targetId });
+				if (!props.searchQuery) removeTaskLocally(t.id);
+				moved++;
+			}
 			const title = allLists.value.find((l) => l.id === targetId)?.title;
-			showToast(title ? `Task moved to ${title}` : 'Task moved');
-			if (!props.searchQuery) removeTaskLocally(task.id);
-			if (refreshTrigger) refreshTrigger.value++;
+			const what = moved === 1 ? 'Task' : taskCount(moved);
+			showToast(title ? `${what} moved to ${title}` : `${what} moved`);
 			return true;
 		} catch (e) {
-			const reason = e?.message || String(e);
-			showToast('Could not move task: ' + reason, 'error');
+			showToast(describeApiError(e, 'Could not move task'), 'error');
+			if (tasksForMove.value) tasksForMove.value = tasks.slice(moved);
 			return false;
+		} finally {
+			if (moved && refreshTrigger) refreshTrigger.value++;
 		}
 	}
 
 	async function moveTaskToSelectedList() {
 		const task = taskDetailsTask.value;
-		if (await moveTaskToList(task, moveTargetListId.value)) closeTaskDetails();
+		if (await moveTasksToList([task], moveTargetListId.value)) closeTaskDetails();
+	}
+
+	// The list all the tasks are in, or '' when they span lists (e.g. search).
+	function sharedListId(tasks) {
+		const ids = new Set((tasks || []).map(currentTaskListId));
+		return ids.size === 1 ? [...ids][0] : '';
 	}
 
 	const movePickerOptions = computed(() => {
-		if (!taskForMove.value) return [];
-		const current = currentTaskListId(taskForMove.value);
+		if (!tasksForMove.value) return [];
+		const current = sharedListId(tasksForMove.value);
 		const q = movePickerFilter.value.trim().toLowerCase();
 		return allLists.value.filter((l) => l.id !== current && (!q || l.title.toLowerCase().includes(q)));
 	});
 
-	function openMovePicker(task) {
-		const current = currentTaskListId(task);
+	function openMovePicker(tasks) {
+		if (!tasks?.length) return;
+		const current = sharedListId(tasks);
 		if (!allLists.value.some((l) => l.id !== current)) {
 			showToast('No other lists to move to', 'error');
 			return;
 		}
-		taskForMove.value = task;
+		tasksForMove.value = tasks;
 		movePickerFilter.value = '';
 		nextTick(() => movePickerInputRef.value?.focus());
 	}
 
 	function closeMovePicker() {
-		taskForMove.value = null;
+		tasksForMove.value = null;
 	}
 
 	// ↑/↓ move real focus between the list buttons (Tab works natively);
@@ -1349,8 +1447,7 @@
 		if (!target || movePickerSubmitting) return;
 		movePickerSubmitting = true;
 		try {
-			const task = taskForMove.value;
-			if (await moveTaskToList(task, target.id)) closeMovePicker();
+			if (await moveTasksToList(tasksForMove.value, target.id)) closeMovePicker();
 		} finally {
 			movePickerSubmitting = false;
 		}
@@ -1369,6 +1466,9 @@
 	});
 	watch(focusFirstListItemTrigger, () => {
 		if (items.value.length > 0) focusedIndex.value = 0;
+	});
+	watch([visualAnchorIndex, focusedIndex], ([anchor, focus]) => {
+		if (visualAnchorId.value && (anchor < 0 || focus < 0)) exitVisualMode();
 	});
 	watch(items, (newItems) => {
 		focusedIndex.value = Math.min(focusedIndex.value, Math.max(0, newItems.length - 1));
@@ -1506,6 +1606,24 @@
 	li.task-row-editing {
 		background-color: #f0f6ff;
 		box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
+	}
+	li.task-row.task-row-selected {
+		background-color: #e8f0fe;
+		box-shadow: inset 4px 0 0 #3b6fd8;
+	}
+	.visual-mode-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		align-items: baseline;
+		margin-bottom: 0.5rem;
+		padding: 0.4rem 0.6rem;
+		border: 1px solid var(--border-color, #d7d7d7);
+		border-radius: 0.35rem;
+		font-size: 0.9rem;
+	}
+	.visual-mode-keys {
+		color: #555;
 	}
 	li.task-row-focused {
 		box-shadow: 0 0 0 2px #000;

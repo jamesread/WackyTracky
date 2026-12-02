@@ -165,6 +165,21 @@
 				</dl>
 			</section>
 			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">Visual mode (select several tasks)</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>v</kbd></dt>
+					<dd>Start selecting at the focused task; <kbd>j</kbd> / <kbd>k</kbd> (or <kbd>↓</kbd> / <kbd>↑</kbd>) extend the selection</dd>
+					<dt><kbd>d</kbd> or <kbd>Delete</kbd></dt>
+					<dd>Mark the selected tasks done (asks first)</dd>
+					<dt><kbd>x</kbd> / <kbd>y</kbd></dt>
+					<dd>Cut / yank the selected tasks; <kbd>p</kbd> pastes them</dd>
+					<dt><kbd>Shift</kbd> + <kbd>M</kbd></dt>
+					<dd>Move the selected tasks to another list</dd>
+					<dt><kbd>v</kbd> or <kbd>Escape</kbd></dt>
+					<dd>Leave visual mode</dd>
+				</dl>
+			</section>
+			<section class="shortcuts-section">
 				<h3 class="shortcuts-section-title">Actions</h3>
 				<dl class="shortcuts-list">
 					<dt><kbd>d</kbd> <kbd>d</kbd> or <kbd>Delete</kbd></dt>
