@@ -1,0 +1,33 @@
+---
+name: "buf"
+
+on:
+  pull_request:
+    paths:
+      - 'protocol/**'
+      - '.github/workflows/buf.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  buf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup buf
+        uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+
+      - name: buf lint
+        run: buf lint
+        working-directory: protocol
+
+      - name: Regenerate sources
+        run: make -C protocol
+
+      - name: Generated sources are committed
+        run: git diff --exit-code

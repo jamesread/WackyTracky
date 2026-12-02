@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
 import Table from 'picocrank/vue/components/Table.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
@@ -25,7 +26,7 @@ const createName = ref('')
 const createDescription = ref('')
 const createError = ref('')
 const creating = ref(false)
-const createDialog = ref(null)
+const createDialogOpen = ref(false)
 const createNameInput = ref(null)
 const status = useAppStatus()
 const router = useRouter()
@@ -76,12 +77,12 @@ function resetCreateForm() {
 
 function openCreateDialog() {
 	resetCreateForm()
-	createDialog.value?.showModal()
+	createDialogOpen.value = true
 	nextTick(() => createNameInput.value?.focus())
 }
 
 function closeCreateDialog() {
-	createDialog.value?.close()
+	createDialogOpen.value = false
 }
 
 async function submitCreate() {
@@ -115,10 +116,9 @@ onMounted(load)
 </script>
 
 <template>
-	<dialog ref="createDialog" class="dialog" @close="resetCreateForm">
-		<h2>Create role</h2>
+	<Dialog v-model:open="createDialogOpen" title="Create role" size="small" @close="resetCreateForm">
 		<p>Roles grant permissions to members of groups that have the role.</p>
-		<FormLayout @submit.prevent="submitCreate">
+		<FormLayout id="create-role-form" @submit.prevent="submitCreate">
 			<FormField label="Name" for="create-role-name">
 				<input
 					id="create-role-name"
@@ -140,14 +140,14 @@ onMounted(load)
 				/>
 			</FormField>
 			<p v-if="createError" class="inline-notification error">{{ createError }}</p>
-			<template #actions>
-				<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">Cancel</button>
-				<button type="submit" class="good" :disabled="creating || !createName.trim()">
-					{{ creating ? 'Creating…' : 'Create' }}
-				</button>
-			</template>
 		</FormLayout>
-	</dialog>
+		<template #actions>
+			<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">Cancel</button>
+			<button type="submit" form="create-role-form" class="good" :disabled="creating || !createName.trim()">
+				{{ creating ? 'Creating…' : 'Create' }}
+			</button>
+		</template>
+	</Dialog>
 
 	<Section
 		subtitle="Assign permissions to roles, then attach roles to groups."

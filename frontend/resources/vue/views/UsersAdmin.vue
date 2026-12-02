@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
 import Table from 'picocrank/vue/components/Table.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
@@ -24,7 +25,7 @@ const createUsername = ref('')
 const createPassword = ref('')
 const createError = ref('')
 const creating = ref(false)
-const createDialog = ref(null)
+const createDialogOpen = ref(false)
 const createUsernameInput = ref(null)
 const status = useAppStatus()
 
@@ -80,12 +81,12 @@ function resetCreateForm() {
 
 function openCreateDialog() {
 	resetCreateForm()
-	createDialog.value?.showModal()
+	createDialogOpen.value = true
 	nextTick(() => createUsernameInput.value?.focus())
 }
 
 function closeCreateDialog() {
-	createDialog.value?.close()
+	createDialogOpen.value = false
 }
 
 async function submitCreate() {
@@ -113,10 +114,9 @@ onMounted(load)
 </script>
 
 <template>
-	<dialog ref="createDialog" class="dialog" @close="resetCreateForm">
-		<h2>Create user</h2>
+	<Dialog v-model:open="createDialogOpen" title="Create user" size="small" @close="resetCreateForm">
 		<p>Add a sign-in account. Password is optional; set one with at least 8 characters if provided.</p>
-		<FormLayout @submit.prevent="submitCreate">
+		<FormLayout id="create-user-form" @submit.prevent="submitCreate">
 			<FormField label="Username" for="create-username">
 				<input
 					id="create-username"
@@ -139,14 +139,14 @@ onMounted(load)
 				/>
 			</FormField>
 			<p v-if="createError" class="inline-notification error">{{ createError }}</p>
-			<template #actions>
-				<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">Cancel</button>
-				<button type="submit" class="good" :disabled="creating || !createUsername.trim()">
-					{{ creating ? 'Creating…' : 'Create' }}
-				</button>
-			</template>
 		</FormLayout>
-	</dialog>
+		<template #actions>
+			<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">Cancel</button>
+			<button type="submit" form="create-user-form" class="good" :disabled="creating || !createUsername.trim()">
+				{{ creating ? 'Creating…' : 'Create' }}
+			</button>
+		</template>
+	</Dialog>
 
 	<Section
 		subtitle="Sign-in accounts for this WackyTracky instance."

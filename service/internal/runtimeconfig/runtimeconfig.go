@@ -14,7 +14,7 @@ import (
 )
 
 // RequiredMigration is the sql-migrate id the IAM SQLite database must have applied.
-const RequiredMigration = "1.iam.sql"
+const RequiredMigration = "2.user_preferences.sql"
 
 type config struct {
 	ListenAddress      string          `koanf:"listenAddress"`

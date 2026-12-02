@@ -7,22 +7,23 @@ import { UserShield01Icon } from '@hugeicons/core-free-icons';
 
 import Welcome from '../resources/vue/views/Welcome.vue';
 import ListView from '../resources/vue/views/ListView.vue';
-import Options from '../resources/vue/views/Options.vue';
-import Diagnostics from '../resources/vue/views/Diagnostics.vue';
-import TaskPropertyProperties from '../resources/vue/views/TaskPropertyProperties.vue';
-import ControlPanel from '../resources/vue/views/ControlPanel.vue';
-import IamHub from '../resources/vue/views/IamHub.vue';
-import UsersAdmin from '../resources/vue/views/UsersAdmin.vue';
-import UserInfoAdmin from '../resources/vue/views/UserInfoAdmin.vue';
-import UserGroupsAdmin from '../resources/vue/views/UserGroupsAdmin.vue';
-import UserGroupEdit from '../resources/vue/views/UserGroupEdit.vue';
-import RbacRolesAdmin from '../resources/vue/views/RbacRolesAdmin.vue';
-import RbacRoleEdit from '../resources/vue/views/RbacRoleEdit.vue';
-import RbacPermissionsAdmin from '../resources/vue/views/RbacPermissionsAdmin.vue';
-import MyPermissions from '../resources/vue/views/MyPermissions.vue';
-import ApiKeysAdmin from '../resources/vue/views/ApiKeysAdmin.vue';
-import UserControlPanel from '../resources/vue/views/UserControlPanel.vue';
-import ChangePassword from '../resources/vue/views/ChangePassword.vue';
+const Options = () => import('../resources/vue/views/Options.vue');
+const Diagnostics = () => import('../resources/vue/views/Diagnostics.vue');
+const TaskPropertyProperties = () => import('../resources/vue/views/TaskPropertyProperties.vue');
+const ControlPanel = () => import('../resources/vue/views/ControlPanel.vue');
+const IamHub = () => import('../resources/vue/views/IamHub.vue');
+const UsersAdmin = () => import('../resources/vue/views/UsersAdmin.vue');
+const UserInfoAdmin = () => import('../resources/vue/views/UserInfoAdmin.vue');
+const UserGroupsAdmin = () => import('../resources/vue/views/UserGroupsAdmin.vue');
+const UserGroupEdit = () => import('../resources/vue/views/UserGroupEdit.vue');
+const RbacRolesAdmin = () => import('../resources/vue/views/RbacRolesAdmin.vue');
+const RbacRoleEdit = () => import('../resources/vue/views/RbacRoleEdit.vue');
+const RbacPermissionsAdmin = () => import('../resources/vue/views/RbacPermissionsAdmin.vue');
+const MyPermissions = () => import('../resources/vue/views/MyPermissions.vue');
+const ApiKeysAdmin = () => import('../resources/vue/views/ApiKeysAdmin.vue');
+const UserControlPanel = () => import('../resources/vue/views/UserControlPanel.vue');
+const ChangePassword = () => import('../resources/vue/views/ChangePassword.vue');
+const UserPreferences = () => import('../resources/vue/views/UserPreferences.vue');
 import { fetchAppStatus } from './modules/appStatus.js';
 import {
 	canAccessControlPanelFromStatus,
@@ -115,6 +116,15 @@ const routes = [
 		component: UserControlPanel,
 		meta: {
 			title: 'User Control Panel',
+			requiresAuth: true,
+		},
+	},
+	{
+		name: 'userPreferences',
+		path: '/user-control-panel/preferences',
+		component: UserPreferences,
+		meta: {
+			title: 'User Preferences',
 			requiresAuth: true,
 		},
 	},

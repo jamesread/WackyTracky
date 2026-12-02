@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
@@ -105,26 +106,16 @@ onMounted(load)
 </script>
 
 <template>
-	<div
-		v-if="confirmDeleteOpen"
-		class="confirm-overlay"
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="confirm-delete-role-title"
-		@click.self="confirmDeleteOpen = false"
-	>
-		<div class="confirm-dialog">
-			<h2 id="confirm-delete-role-title">Delete role</h2>
-			<p>Delete role "{{ role?.name }}"?</p>
-			<p v-if="deleteError" class="inline-notification error">{{ deleteError }}</p>
-			<div class="confirm-actions">
-				<button type="button" class="neutral" @click="confirmDeleteOpen = false">Cancel</button>
-				<button type="button" class="bad" :disabled="deleting" @click="removeRole">
-					{{ deleting ? 'Deleting…' : 'Delete' }}
-				</button>
-			</div>
-		</div>
-	</div>
+	<Dialog v-model:open="confirmDeleteOpen" title="Delete role" size="small">
+		<p>Delete role "{{ role?.name }}"?</p>
+		<p v-if="deleteError" class="inline-notification error">{{ deleteError }}</p>
+		<template #actions>
+			<button type="button" class="neutral" @click="confirmDeleteOpen = false">Cancel</button>
+			<button type="button" class="bad" :disabled="deleting" @click="removeRole">
+				{{ deleting ? 'Deleting…' : 'Delete' }}
+			</button>
+		</template>
+	</Dialog>
 
 	<Section :title="role?.name || 'Role'" :icon="Key01Icon" :padding="true">
 		<template #toolbar>
@@ -224,30 +215,5 @@ onMounted(load)
 .perm-table {
 	width: 100%;
 	margin: 1rem 0;
-}
-
-.confirm-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 1000;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: rgba(0, 0, 0, 0.35);
-}
-
-.confirm-dialog {
-	background: var(--femtocrank-bg, #fff);
-	padding: 1.25rem;
-	border-radius: 0.35rem;
-	max-width: 24rem;
-	width: 90%;
-}
-
-.confirm-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.5rem;
-	margin-top: 1rem;
 }
 </style>

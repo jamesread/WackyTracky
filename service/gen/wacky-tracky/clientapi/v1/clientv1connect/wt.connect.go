@@ -51,6 +51,12 @@ const (
 	// WackyTrackyClientServiceChangePasswordProcedure is the fully-qualified name of the
 	// WackyTrackyClientService's ChangePassword RPC.
 	WackyTrackyClientServiceChangePasswordProcedure = "/wackytracky.clientapi.v1.WackyTrackyClientService/ChangePassword"
+	// WackyTrackyClientServiceGetUserPreferencesProcedure is the fully-qualified name of the
+	// WackyTrackyClientService's GetUserPreferences RPC.
+	WackyTrackyClientServiceGetUserPreferencesProcedure = "/wackytracky.clientapi.v1.WackyTrackyClientService/GetUserPreferences"
+	// WackyTrackyClientServiceSaveUserPreferencesProcedure is the fully-qualified name of the
+	// WackyTrackyClientService's SaveUserPreferences RPC.
+	WackyTrackyClientServiceSaveUserPreferencesProcedure = "/wackytracky.clientapi.v1.WackyTrackyClientService/SaveUserPreferences"
 	// WackyTrackyClientServiceGetUsersProcedure is the fully-qualified name of the
 	// WackyTrackyClientService's GetUsers RPC.
 	WackyTrackyClientServiceGetUsersProcedure = "/wackytracky.clientapi.v1.WackyTrackyClientService/GetUsers"
@@ -212,6 +218,8 @@ type WackyTrackyClientServiceClient interface {
 	LoginWithUsernameAndPassword(context.Context, *connect.Request[v1.LoginWithUsernameAndPasswordRequest]) (*connect.Response[v1.LoginWithUsernameAndPasswordResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 	ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error)
+	GetUserPreferences(context.Context, *connect.Request[v1.GetUserPreferencesRequest]) (*connect.Response[v1.GetUserPreferencesResponse], error)
+	SaveUserPreferences(context.Context, *connect.Request[v1.SaveUserPreferencesRequest]) (*connect.Response[v1.SaveUserPreferencesResponse], error)
 	GetUsers(context.Context, *connect.Request[v1.GetUsersRequest]) (*connect.Response[v1.GetUsersResponse], error)
 	GetUser(context.Context, *connect.Request[v1.GetUserRequest]) (*connect.Response[v1.GetUserResponse], error)
 	CreateUser(context.Context, *connect.Request[v1.CreateUserRequest]) (*connect.Response[v1.CreateUserResponse], error)
@@ -313,6 +321,18 @@ func NewWackyTrackyClientServiceClient(httpClient connect.HTTPClient, baseURL st
 			httpClient,
 			baseURL+WackyTrackyClientServiceChangePasswordProcedure,
 			connect.WithSchema(wackyTrackyClientServiceMethods.ByName("ChangePassword")),
+			connect.WithClientOptions(opts...),
+		),
+		getUserPreferences: connect.NewClient[v1.GetUserPreferencesRequest, v1.GetUserPreferencesResponse](
+			httpClient,
+			baseURL+WackyTrackyClientServiceGetUserPreferencesProcedure,
+			connect.WithSchema(wackyTrackyClientServiceMethods.ByName("GetUserPreferences")),
+			connect.WithClientOptions(opts...),
+		),
+		saveUserPreferences: connect.NewClient[v1.SaveUserPreferencesRequest, v1.SaveUserPreferencesResponse](
+			httpClient,
+			baseURL+WackyTrackyClientServiceSaveUserPreferencesProcedure,
+			connect.WithSchema(wackyTrackyClientServiceMethods.ByName("SaveUserPreferences")),
 			connect.WithClientOptions(opts...),
 		),
 		getUsers: connect.NewClient[v1.GetUsersRequest, v1.GetUsersResponse](
@@ -626,6 +646,8 @@ type wackyTrackyClientServiceClient struct {
 	loginWithUsernameAndPassword *connect.Client[v1.LoginWithUsernameAndPasswordRequest, v1.LoginWithUsernameAndPasswordResponse]
 	logout                       *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
 	changePassword               *connect.Client[v1.ChangePasswordRequest, v1.ChangePasswordResponse]
+	getUserPreferences           *connect.Client[v1.GetUserPreferencesRequest, v1.GetUserPreferencesResponse]
+	saveUserPreferences          *connect.Client[v1.SaveUserPreferencesRequest, v1.SaveUserPreferencesResponse]
 	getUsers                     *connect.Client[v1.GetUsersRequest, v1.GetUsersResponse]
 	getUser                      *connect.Client[v1.GetUserRequest, v1.GetUserResponse]
 	createUser                   *connect.Client[v1.CreateUserRequest, v1.CreateUserResponse]
@@ -707,6 +729,16 @@ func (c *wackyTrackyClientServiceClient) Logout(ctx context.Context, req *connec
 // ChangePassword calls wackytracky.clientapi.v1.WackyTrackyClientService.ChangePassword.
 func (c *wackyTrackyClientServiceClient) ChangePassword(ctx context.Context, req *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error) {
 	return c.changePassword.CallUnary(ctx, req)
+}
+
+// GetUserPreferences calls wackytracky.clientapi.v1.WackyTrackyClientService.GetUserPreferences.
+func (c *wackyTrackyClientServiceClient) GetUserPreferences(ctx context.Context, req *connect.Request[v1.GetUserPreferencesRequest]) (*connect.Response[v1.GetUserPreferencesResponse], error) {
+	return c.getUserPreferences.CallUnary(ctx, req)
+}
+
+// SaveUserPreferences calls wackytracky.clientapi.v1.WackyTrackyClientService.SaveUserPreferences.
+func (c *wackyTrackyClientServiceClient) SaveUserPreferences(ctx context.Context, req *connect.Request[v1.SaveUserPreferencesRequest]) (*connect.Response[v1.SaveUserPreferencesResponse], error) {
+	return c.saveUserPreferences.CallUnary(ctx, req)
 }
 
 // GetUsers calls wackytracky.clientapi.v1.WackyTrackyClientService.GetUsers.
@@ -973,6 +1005,8 @@ type WackyTrackyClientServiceHandler interface {
 	LoginWithUsernameAndPassword(context.Context, *connect.Request[v1.LoginWithUsernameAndPasswordRequest]) (*connect.Response[v1.LoginWithUsernameAndPasswordResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 	ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error)
+	GetUserPreferences(context.Context, *connect.Request[v1.GetUserPreferencesRequest]) (*connect.Response[v1.GetUserPreferencesResponse], error)
+	SaveUserPreferences(context.Context, *connect.Request[v1.SaveUserPreferencesRequest]) (*connect.Response[v1.SaveUserPreferencesResponse], error)
 	GetUsers(context.Context, *connect.Request[v1.GetUsersRequest]) (*connect.Response[v1.GetUsersResponse], error)
 	GetUser(context.Context, *connect.Request[v1.GetUserRequest]) (*connect.Response[v1.GetUserResponse], error)
 	CreateUser(context.Context, *connect.Request[v1.CreateUserRequest]) (*connect.Response[v1.CreateUserResponse], error)
@@ -1069,6 +1103,18 @@ func NewWackyTrackyClientServiceHandler(svc WackyTrackyClientServiceHandler, opt
 		WackyTrackyClientServiceChangePasswordProcedure,
 		svc.ChangePassword,
 		connect.WithSchema(wackyTrackyClientServiceMethods.ByName("ChangePassword")),
+		connect.WithHandlerOptions(opts...),
+	)
+	wackyTrackyClientServiceGetUserPreferencesHandler := connect.NewUnaryHandler(
+		WackyTrackyClientServiceGetUserPreferencesProcedure,
+		svc.GetUserPreferences,
+		connect.WithSchema(wackyTrackyClientServiceMethods.ByName("GetUserPreferences")),
+		connect.WithHandlerOptions(opts...),
+	)
+	wackyTrackyClientServiceSaveUserPreferencesHandler := connect.NewUnaryHandler(
+		WackyTrackyClientServiceSaveUserPreferencesProcedure,
+		svc.SaveUserPreferences,
+		connect.WithSchema(wackyTrackyClientServiceMethods.ByName("SaveUserPreferences")),
 		connect.WithHandlerOptions(opts...),
 	)
 	wackyTrackyClientServiceGetUsersHandler := connect.NewUnaryHandler(
@@ -1385,6 +1431,10 @@ func NewWackyTrackyClientServiceHandler(svc WackyTrackyClientServiceHandler, opt
 			wackyTrackyClientServiceLogoutHandler.ServeHTTP(w, r)
 		case WackyTrackyClientServiceChangePasswordProcedure:
 			wackyTrackyClientServiceChangePasswordHandler.ServeHTTP(w, r)
+		case WackyTrackyClientServiceGetUserPreferencesProcedure:
+			wackyTrackyClientServiceGetUserPreferencesHandler.ServeHTTP(w, r)
+		case WackyTrackyClientServiceSaveUserPreferencesProcedure:
+			wackyTrackyClientServiceSaveUserPreferencesHandler.ServeHTTP(w, r)
 		case WackyTrackyClientServiceGetUsersProcedure:
 			wackyTrackyClientServiceGetUsersHandler.ServeHTTP(w, r)
 		case WackyTrackyClientServiceGetUserProcedure:
@@ -1516,6 +1566,14 @@ func (UnimplementedWackyTrackyClientServiceHandler) Logout(context.Context, *con
 
 func (UnimplementedWackyTrackyClientServiceHandler) ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("wackytracky.clientapi.v1.WackyTrackyClientService.ChangePassword is not implemented"))
+}
+
+func (UnimplementedWackyTrackyClientServiceHandler) GetUserPreferences(context.Context, *connect.Request[v1.GetUserPreferencesRequest]) (*connect.Response[v1.GetUserPreferencesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("wackytracky.clientapi.v1.WackyTrackyClientService.GetUserPreferences is not implemented"))
+}
+
+func (UnimplementedWackyTrackyClientServiceHandler) SaveUserPreferences(context.Context, *connect.Request[v1.SaveUserPreferencesRequest]) (*connect.Response[v1.SaveUserPreferencesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("wackytracky.clientapi.v1.WackyTrackyClientService.SaveUserPreferences is not implemented"))
 }
 
 func (UnimplementedWackyTrackyClientServiceHandler) GetUsers(context.Context, *connect.Request[v1.GetUsersRequest]) (*connect.Response[v1.GetUsersResponse], error) {

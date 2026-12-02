@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
 import Table from 'picocrank/vue/components/Table.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
@@ -28,7 +29,7 @@ const error = ref('')
 const createName = ref('')
 const createError = ref('')
 const creating = ref(false)
-const createDialog = ref(null)
+const createDialogOpen = ref(false)
 const createNameInput = ref(null)
 
 const canCreate = computed(() => hasPermission(status.status, 'usergroups.manage'))
@@ -81,12 +82,12 @@ function resetCreateForm() {
 
 function openCreateDialog() {
 	resetCreateForm()
-	createDialog.value?.showModal()
+	createDialogOpen.value = true
 	nextTick(() => createNameInput.value?.focus())
 }
 
 function closeCreateDialog() {
-	createDialog.value?.close()
+	createDialogOpen.value = false
 }
 
 async function submitCreate() {
@@ -116,10 +117,9 @@ onMounted(load)
 </script>
 
 <template>
-	<dialog ref="createDialog" class="dialog" @close="resetCreateForm">
-		<h2>Create user group</h2>
+	<Dialog v-model:open="createDialogOpen" title="Create user group" size="small" @close="resetCreateForm">
 		<p>Add a group for organizing users and assigning roles.</p>
-		<FormLayout @submit.prevent="submitCreate">
+		<FormLayout id="create-user-group-form" @submit.prevent="submitCreate">
 			<FormField label="Name" for="create-user-group-name">
 				<input
 					id="create-user-group-name"
@@ -132,14 +132,14 @@ onMounted(load)
 				/>
 			</FormField>
 			<p v-if="createError" class="inline-notification error">{{ createError }}</p>
-			<template #actions>
-				<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">Cancel</button>
-				<button type="submit" class="good" :disabled="creating || !createName.trim()">
-					{{ creating ? 'Creating…' : 'Create' }}
-				</button>
-			</template>
 		</FormLayout>
-	</dialog>
+		<template #actions>
+			<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">Cancel</button>
+			<button type="submit" form="create-user-group-form" class="good" :disabled="creating || !createName.trim()">
+				{{ creating ? 'Creating…' : 'Create' }}
+			</button>
+		</template>
+	</Dialog>
 
 	<Section
 		subtitle="Groups organize users and receive role assignments that grant permissions."

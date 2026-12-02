@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
 import CheckGroup from 'picocrank/vue/components/CheckGroup.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
@@ -126,26 +127,16 @@ onMounted(load)
 </script>
 
 <template>
-	<div
-		v-if="confirmDeleteOpen"
-		class="confirm-overlay"
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="confirm-delete-group-title"
-		@click.self="confirmDeleteOpen = false"
-	>
-		<div class="confirm-dialog">
-			<h2 id="confirm-delete-group-title">Delete user group</h2>
-			<p>Delete user group "{{ group?.name }}"?</p>
-			<p v-if="deleteError" class="inline-notification error">{{ deleteError }}</p>
-			<div class="confirm-actions">
-				<button type="button" class="neutral" @click="confirmDeleteOpen = false">Cancel</button>
-				<button type="button" class="bad" :disabled="deleting" @click="removeGroup">
-					{{ deleting ? 'Deleting…' : 'Delete' }}
-				</button>
-			</div>
-		</div>
-	</div>
+	<Dialog v-model:open="confirmDeleteOpen" title="Delete user group" size="small">
+		<p>Delete user group "{{ group?.name }}"?</p>
+		<p v-if="deleteError" class="inline-notification error">{{ deleteError }}</p>
+		<template #actions>
+			<button type="button" class="neutral" @click="confirmDeleteOpen = false">Cancel</button>
+			<button type="button" class="bad" :disabled="deleting" @click="removeGroup">
+				{{ deleting ? 'Deleting…' : 'Delete' }}
+			</button>
+		</template>
+	</Dialog>
 
 	<Section :title="sectionTitle" :icon="UserGroupIcon" :padding="true">
 		<template #toolbar>
@@ -274,30 +265,5 @@ onMounted(load)
 .tag {
 	font-size: 0.75rem;
 	margin-left: 0.35rem;
-}
-
-.confirm-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 1000;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: rgba(0, 0, 0, 0.35);
-}
-
-.confirm-dialog {
-	background: var(--femtocrank-bg, #fff);
-	padding: 1.25rem;
-	border-radius: 0.35rem;
-	max-width: 24rem;
-	width: 90%;
-}
-
-.confirm-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.5rem;
-	margin-top: 1rem;
 }
 </style>

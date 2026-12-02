@@ -2945,8 +2945,11 @@ type GetStatusResponse struct {
 	// Task backend driver from config (database.driver). Only set when the
 	// caller may view system status (superuser, system.logs, or control-panel privileges).
 	DatabaseDriver string `protobuf:"bytes,9,opt,name=database_driver,json=databaseDriver,proto3" json:"database_driver,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The user's chosen display name (User Preferences); empty when unset, in
+	// which case clients show username.
+	DisplayName   string `protobuf:"bytes,10,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetStatusResponse) Reset() {
@@ -3038,6 +3041,13 @@ func (x *GetStatusResponse) GetAccountCreatedAt() string {
 func (x *GetStatusResponse) GetDatabaseDriver() string {
 	if x != nil {
 		return x.DatabaseDriver
+	}
+	return ""
+}
+
+func (x *GetStatusResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
 	}
 	return ""
 }
@@ -3322,6 +3332,185 @@ func (x *ChangePasswordResponse) GetStandardResponse() *StandardResponse {
 	return nil
 }
 
+// Self-service preferences for the authenticated user (never another user's).
+type GetUserPreferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserPreferencesRequest) Reset() {
+	*x = GetUserPreferencesRequest{}
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserPreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserPreferencesRequest) ProtoMessage() {}
+
+func (x *GetUserPreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserPreferencesRequest.ProtoReflect.Descriptor instead.
+func (*GetUserPreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{67}
+}
+
+type GetUserPreferencesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty when unset; the header then shows the username.
+	DisplayName   string `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserPreferencesResponse) Reset() {
+	*x = GetUserPreferencesResponse{}
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserPreferencesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserPreferencesResponse) ProtoMessage() {}
+
+func (x *GetUserPreferencesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserPreferencesResponse.ProtoReflect.Descriptor instead.
+func (*GetUserPreferencesResponse) Descriptor() ([]byte, []int) {
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *GetUserPreferencesResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+type SaveUserPreferencesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Trimmed; empty clears it (fall back to username). At most 64 characters.
+	DisplayName   string `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveUserPreferencesRequest) Reset() {
+	*x = SaveUserPreferencesRequest{}
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveUserPreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveUserPreferencesRequest) ProtoMessage() {}
+
+func (x *SaveUserPreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveUserPreferencesRequest.ProtoReflect.Descriptor instead.
+func (*SaveUserPreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *SaveUserPreferencesRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+type SaveUserPreferencesResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	StandardResponse *StandardResponse      `protobuf:"bytes,1,opt,name=standard_response,json=standardResponse,proto3" json:"standard_response,omitempty"`
+	DisplayName      string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *SaveUserPreferencesResponse) Reset() {
+	*x = SaveUserPreferencesResponse{}
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveUserPreferencesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveUserPreferencesResponse) ProtoMessage() {}
+
+func (x *SaveUserPreferencesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveUserPreferencesResponse.ProtoReflect.Descriptor instead.
+func (*SaveUserPreferencesResponse) Descriptor() ([]byte, []int) {
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *SaveUserPreferencesResponse) GetStandardResponse() *StandardResponse {
+	if x != nil {
+		return x.StandardResponse
+	}
+	return nil
+}
+
+func (x *SaveUserPreferencesResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
 type UserAccount struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -3335,7 +3524,7 @@ type UserAccount struct {
 
 func (x *UserAccount) Reset() {
 	*x = UserAccount{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[67]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3347,7 +3536,7 @@ func (x *UserAccount) String() string {
 func (*UserAccount) ProtoMessage() {}
 
 func (x *UserAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[67]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3360,7 +3549,7 @@ func (x *UserAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccount.ProtoReflect.Descriptor instead.
 func (*UserAccount) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{67}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *UserAccount) GetId() int32 {
@@ -3406,7 +3595,7 @@ type GetUsersRequest struct {
 
 func (x *GetUsersRequest) Reset() {
 	*x = GetUsersRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[68]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3418,7 +3607,7 @@ func (x *GetUsersRequest) String() string {
 func (*GetUsersRequest) ProtoMessage() {}
 
 func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[68]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3431,7 +3620,7 @@ func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersRequest.ProtoReflect.Descriptor instead.
 func (*GetUsersRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{68}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{72}
 }
 
 type GetUsersResponse struct {
@@ -3443,7 +3632,7 @@ type GetUsersResponse struct {
 
 func (x *GetUsersResponse) Reset() {
 	*x = GetUsersResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[69]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3455,7 +3644,7 @@ func (x *GetUsersResponse) String() string {
 func (*GetUsersResponse) ProtoMessage() {}
 
 func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[69]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3468,7 +3657,7 @@ func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersResponse.ProtoReflect.Descriptor instead.
 func (*GetUsersResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{69}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetUsersResponse) GetUsers() []*UserAccount {
@@ -3487,7 +3676,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[70]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3499,7 +3688,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[70]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3512,7 +3701,7 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{70}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *GetUserRequest) GetUserId() int32 {
@@ -3532,7 +3721,7 @@ type GetUserResponse struct {
 
 func (x *GetUserResponse) Reset() {
 	*x = GetUserResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[71]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3544,7 +3733,7 @@ func (x *GetUserResponse) String() string {
 func (*GetUserResponse) ProtoMessage() {}
 
 func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[71]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3557,7 +3746,7 @@ func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserResponse.ProtoReflect.Descriptor instead.
 func (*GetUserResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{71}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GetUserResponse) GetUser() *UserAccount {
@@ -3584,7 +3773,7 @@ type CreateUserRequest struct {
 
 func (x *CreateUserRequest) Reset() {
 	*x = CreateUserRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[72]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3596,7 +3785,7 @@ func (x *CreateUserRequest) String() string {
 func (*CreateUserRequest) ProtoMessage() {}
 
 func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[72]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3609,7 +3798,7 @@ func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserRequest.ProtoReflect.Descriptor instead.
 func (*CreateUserRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{72}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *CreateUserRequest) GetUsername() string {
@@ -3636,7 +3825,7 @@ type CreateUserResponse struct {
 
 func (x *CreateUserResponse) Reset() {
 	*x = CreateUserResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[73]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3648,7 +3837,7 @@ func (x *CreateUserResponse) String() string {
 func (*CreateUserResponse) ProtoMessage() {}
 
 func (x *CreateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[73]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3661,7 +3850,7 @@ func (x *CreateUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserResponse.ProtoReflect.Descriptor instead.
 func (*CreateUserResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{73}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *CreateUserResponse) GetStandardResponse() *StandardResponse {
@@ -3687,7 +3876,7 @@ type DeleteUserRequest struct {
 
 func (x *DeleteUserRequest) Reset() {
 	*x = DeleteUserRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[74]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3699,7 +3888,7 @@ func (x *DeleteUserRequest) String() string {
 func (*DeleteUserRequest) ProtoMessage() {}
 
 func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[74]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3712,7 +3901,7 @@ func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{74}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *DeleteUserRequest) GetUserId() int32 {
@@ -3731,7 +3920,7 @@ type DeleteUserResponse struct {
 
 func (x *DeleteUserResponse) Reset() {
 	*x = DeleteUserResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[75]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3743,7 +3932,7 @@ func (x *DeleteUserResponse) String() string {
 func (*DeleteUserResponse) ProtoMessage() {}
 
 func (x *DeleteUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[75]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3756,7 +3945,7 @@ func (x *DeleteUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserResponse.ProtoReflect.Descriptor instead.
 func (*DeleteUserResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{75}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *DeleteUserResponse) GetStandardResponse() *StandardResponse {
@@ -3776,7 +3965,7 @@ type ResetUserPasswordRequest struct {
 
 func (x *ResetUserPasswordRequest) Reset() {
 	*x = ResetUserPasswordRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[76]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3788,7 +3977,7 @@ func (x *ResetUserPasswordRequest) String() string {
 func (*ResetUserPasswordRequest) ProtoMessage() {}
 
 func (x *ResetUserPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[76]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3801,7 +3990,7 @@ func (x *ResetUserPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetUserPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ResetUserPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{76}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ResetUserPasswordRequest) GetUserId() int32 {
@@ -3827,7 +4016,7 @@ type ResetUserPasswordResponse struct {
 
 func (x *ResetUserPasswordResponse) Reset() {
 	*x = ResetUserPasswordResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[77]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3839,7 +4028,7 @@ func (x *ResetUserPasswordResponse) String() string {
 func (*ResetUserPasswordResponse) ProtoMessage() {}
 
 func (x *ResetUserPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[77]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3852,7 +4041,7 @@ func (x *ResetUserPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetUserPasswordResponse.ProtoReflect.Descriptor instead.
 func (*ResetUserPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{77}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ResetUserPasswordResponse) GetStandardResponse() *StandardResponse {
@@ -3873,7 +4062,7 @@ type RbacPermission struct {
 
 func (x *RbacPermission) Reset() {
 	*x = RbacPermission{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[78]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3885,7 +4074,7 @@ func (x *RbacPermission) String() string {
 func (*RbacPermission) ProtoMessage() {}
 
 func (x *RbacPermission) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[78]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3898,7 +4087,7 @@ func (x *RbacPermission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RbacPermission.ProtoReflect.Descriptor instead.
 func (*RbacPermission) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{78}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *RbacPermission) GetId() int32 {
@@ -3936,7 +4125,7 @@ type RbacRole struct {
 
 func (x *RbacRole) Reset() {
 	*x = RbacRole{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[79]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3948,7 +4137,7 @@ func (x *RbacRole) String() string {
 func (*RbacRole) ProtoMessage() {}
 
 func (x *RbacRole) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[79]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3961,7 +4150,7 @@ func (x *RbacRole) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RbacRole.ProtoReflect.Descriptor instead.
 func (*RbacRole) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{79}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *RbacRole) GetId() int32 {
@@ -4014,7 +4203,7 @@ type ListRbacPermissionsRequest struct {
 
 func (x *ListRbacPermissionsRequest) Reset() {
 	*x = ListRbacPermissionsRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[80]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4026,7 +4215,7 @@ func (x *ListRbacPermissionsRequest) String() string {
 func (*ListRbacPermissionsRequest) ProtoMessage() {}
 
 func (x *ListRbacPermissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[80]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4039,7 +4228,7 @@ func (x *ListRbacPermissionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacPermissionsRequest.ProtoReflect.Descriptor instead.
 func (*ListRbacPermissionsRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{80}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{84}
 }
 
 type ListRbacPermissionsResponse struct {
@@ -4051,7 +4240,7 @@ type ListRbacPermissionsResponse struct {
 
 func (x *ListRbacPermissionsResponse) Reset() {
 	*x = ListRbacPermissionsResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[81]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4063,7 +4252,7 @@ func (x *ListRbacPermissionsResponse) String() string {
 func (*ListRbacPermissionsResponse) ProtoMessage() {}
 
 func (x *ListRbacPermissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[81]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4076,7 +4265,7 @@ func (x *ListRbacPermissionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacPermissionsResponse.ProtoReflect.Descriptor instead.
 func (*ListRbacPermissionsResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{81}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ListRbacPermissionsResponse) GetPermissions() []*RbacPermission {
@@ -4094,7 +4283,7 @@ type ListRbacRolesRequest struct {
 
 func (x *ListRbacRolesRequest) Reset() {
 	*x = ListRbacRolesRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[82]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4106,7 +4295,7 @@ func (x *ListRbacRolesRequest) String() string {
 func (*ListRbacRolesRequest) ProtoMessage() {}
 
 func (x *ListRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[82]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4119,7 +4308,7 @@ func (x *ListRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*ListRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{82}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{86}
 }
 
 type ListRbacRolesResponse struct {
@@ -4131,7 +4320,7 @@ type ListRbacRolesResponse struct {
 
 func (x *ListRbacRolesResponse) Reset() {
 	*x = ListRbacRolesResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[83]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4143,7 +4332,7 @@ func (x *ListRbacRolesResponse) String() string {
 func (*ListRbacRolesResponse) ProtoMessage() {}
 
 func (x *ListRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[83]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4156,7 +4345,7 @@ func (x *ListRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*ListRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{83}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ListRbacRolesResponse) GetRoles() []*RbacRole {
@@ -4177,7 +4366,7 @@ type CreateRbacRoleRequest struct {
 
 func (x *CreateRbacRoleRequest) Reset() {
 	*x = CreateRbacRoleRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[84]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4189,7 +4378,7 @@ func (x *CreateRbacRoleRequest) String() string {
 func (*CreateRbacRoleRequest) ProtoMessage() {}
 
 func (x *CreateRbacRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[84]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4202,7 +4391,7 @@ func (x *CreateRbacRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRbacRoleRequest.ProtoReflect.Descriptor instead.
 func (*CreateRbacRoleRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{84}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *CreateRbacRoleRequest) GetName() string {
@@ -4235,7 +4424,7 @@ type CreateRbacRoleResponse struct {
 
 func (x *CreateRbacRoleResponse) Reset() {
 	*x = CreateRbacRoleResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[85]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4247,7 +4436,7 @@ func (x *CreateRbacRoleResponse) String() string {
 func (*CreateRbacRoleResponse) ProtoMessage() {}
 
 func (x *CreateRbacRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[85]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4260,7 +4449,7 @@ func (x *CreateRbacRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRbacRoleResponse.ProtoReflect.Descriptor instead.
 func (*CreateRbacRoleResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{85}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *CreateRbacRoleResponse) GetRole() *RbacRole {
@@ -4282,7 +4471,7 @@ type UpdateRbacRoleRequest struct {
 
 func (x *UpdateRbacRoleRequest) Reset() {
 	*x = UpdateRbacRoleRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[86]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4294,7 +4483,7 @@ func (x *UpdateRbacRoleRequest) String() string {
 func (*UpdateRbacRoleRequest) ProtoMessage() {}
 
 func (x *UpdateRbacRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[86]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4307,7 +4496,7 @@ func (x *UpdateRbacRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRbacRoleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRbacRoleRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{86}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *UpdateRbacRoleRequest) GetId() int32 {
@@ -4347,7 +4536,7 @@ type DeleteRbacRoleRequest struct {
 
 func (x *DeleteRbacRoleRequest) Reset() {
 	*x = DeleteRbacRoleRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[87]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4359,7 +4548,7 @@ func (x *DeleteRbacRoleRequest) String() string {
 func (*DeleteRbacRoleRequest) ProtoMessage() {}
 
 func (x *DeleteRbacRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[87]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4372,7 +4561,7 @@ func (x *DeleteRbacRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRbacRoleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRbacRoleRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{87}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *DeleteRbacRoleRequest) GetId() int32 {
@@ -4390,7 +4579,7 @@ type DeleteRbacRoleResponse struct {
 
 func (x *DeleteRbacRoleResponse) Reset() {
 	*x = DeleteRbacRoleResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[88]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4402,7 +4591,7 @@ func (x *DeleteRbacRoleResponse) String() string {
 func (*DeleteRbacRoleResponse) ProtoMessage() {}
 
 func (x *DeleteRbacRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[88]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4415,7 +4604,7 @@ func (x *DeleteRbacRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRbacRoleResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRbacRoleResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{88}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{92}
 }
 
 type GetUserRbacRolesRequest struct {
@@ -4427,7 +4616,7 @@ type GetUserRbacRolesRequest struct {
 
 func (x *GetUserRbacRolesRequest) Reset() {
 	*x = GetUserRbacRolesRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[89]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4439,7 +4628,7 @@ func (x *GetUserRbacRolesRequest) String() string {
 func (*GetUserRbacRolesRequest) ProtoMessage() {}
 
 func (x *GetUserRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[89]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4452,7 +4641,7 @@ func (x *GetUserRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{89}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GetUserRbacRolesRequest) GetUserId() int32 {
@@ -4471,7 +4660,7 @@ type GetUserRbacRolesResponse struct {
 
 func (x *GetUserRbacRolesResponse) Reset() {
 	*x = GetUserRbacRolesResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[90]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4483,7 +4672,7 @@ func (x *GetUserRbacRolesResponse) String() string {
 func (*GetUserRbacRolesResponse) ProtoMessage() {}
 
 func (x *GetUserRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[90]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4496,7 +4685,7 @@ func (x *GetUserRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*GetUserRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{90}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GetUserRbacRolesResponse) GetRoles() []*RbacRole {
@@ -4515,7 +4704,7 @@ type GetUserGroupRbacRolesRequest struct {
 
 func (x *GetUserGroupRbacRolesRequest) Reset() {
 	*x = GetUserGroupRbacRolesRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[91]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4527,7 +4716,7 @@ func (x *GetUserGroupRbacRolesRequest) String() string {
 func (*GetUserGroupRbacRolesRequest) ProtoMessage() {}
 
 func (x *GetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[91]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4540,7 +4729,7 @@ func (x *GetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*GetUserGroupRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{91}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *GetUserGroupRbacRolesRequest) GetGroupId() int32 {
@@ -4559,7 +4748,7 @@ type GetUserGroupRbacRolesResponse struct {
 
 func (x *GetUserGroupRbacRolesResponse) Reset() {
 	*x = GetUserGroupRbacRolesResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[92]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4571,7 +4760,7 @@ func (x *GetUserGroupRbacRolesResponse) String() string {
 func (*GetUserGroupRbacRolesResponse) ProtoMessage() {}
 
 func (x *GetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[92]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4584,7 +4773,7 @@ func (x *GetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*GetUserGroupRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{92}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *GetUserGroupRbacRolesResponse) GetRoleIds() []int32 {
@@ -4604,7 +4793,7 @@ type SetUserGroupRbacRolesRequest struct {
 
 func (x *SetUserGroupRbacRolesRequest) Reset() {
 	*x = SetUserGroupRbacRolesRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[93]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4616,7 +4805,7 @@ func (x *SetUserGroupRbacRolesRequest) String() string {
 func (*SetUserGroupRbacRolesRequest) ProtoMessage() {}
 
 func (x *SetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[93]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4629,7 +4818,7 @@ func (x *SetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*SetUserGroupRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{93}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *SetUserGroupRbacRolesRequest) GetGroupId() int32 {
@@ -4655,7 +4844,7 @@ type SetUserGroupRbacRolesResponse struct {
 
 func (x *SetUserGroupRbacRolesResponse) Reset() {
 	*x = SetUserGroupRbacRolesResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[94]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4667,7 +4856,7 @@ func (x *SetUserGroupRbacRolesResponse) String() string {
 func (*SetUserGroupRbacRolesResponse) ProtoMessage() {}
 
 func (x *SetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[94]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4680,7 +4869,7 @@ func (x *SetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*SetUserGroupRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{94}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *SetUserGroupRbacRolesResponse) GetStandardResponse() *StandardResponse {
@@ -4699,7 +4888,7 @@ type GetRbacRoleUsersRequest struct {
 
 func (x *GetRbacRoleUsersRequest) Reset() {
 	*x = GetRbacRoleUsersRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[95]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4711,7 +4900,7 @@ func (x *GetRbacRoleUsersRequest) String() string {
 func (*GetRbacRoleUsersRequest) ProtoMessage() {}
 
 func (x *GetRbacRoleUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[95]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4724,7 +4913,7 @@ func (x *GetRbacRoleUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRbacRoleUsersRequest.ProtoReflect.Descriptor instead.
 func (*GetRbacRoleUsersRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{95}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *GetRbacRoleUsersRequest) GetRoleId() int32 {
@@ -4743,7 +4932,7 @@ type GetRbacRoleUsersResponse struct {
 
 func (x *GetRbacRoleUsersResponse) Reset() {
 	*x = GetRbacRoleUsersResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[96]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4755,7 +4944,7 @@ func (x *GetRbacRoleUsersResponse) String() string {
 func (*GetRbacRoleUsersResponse) ProtoMessage() {}
 
 func (x *GetRbacRoleUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[96]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4768,7 +4957,7 @@ func (x *GetRbacRoleUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRbacRoleUsersResponse.ProtoReflect.Descriptor instead.
 func (*GetRbacRoleUsersResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{96}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *GetRbacRoleUsersResponse) GetUsernames() []string {
@@ -4787,7 +4976,7 @@ type GetRbacRoleGroupsRequest struct {
 
 func (x *GetRbacRoleGroupsRequest) Reset() {
 	*x = GetRbacRoleGroupsRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[97]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4799,7 +4988,7 @@ func (x *GetRbacRoleGroupsRequest) String() string {
 func (*GetRbacRoleGroupsRequest) ProtoMessage() {}
 
 func (x *GetRbacRoleGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[97]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4812,7 +5001,7 @@ func (x *GetRbacRoleGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRbacRoleGroupsRequest.ProtoReflect.Descriptor instead.
 func (*GetRbacRoleGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{97}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *GetRbacRoleGroupsRequest) GetRoleId() int32 {
@@ -4831,7 +5020,7 @@ type GetRbacRoleGroupsResponse struct {
 
 func (x *GetRbacRoleGroupsResponse) Reset() {
 	*x = GetRbacRoleGroupsResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[98]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4843,7 +5032,7 @@ func (x *GetRbacRoleGroupsResponse) String() string {
 func (*GetRbacRoleGroupsResponse) ProtoMessage() {}
 
 func (x *GetRbacRoleGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[98]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4856,7 +5045,7 @@ func (x *GetRbacRoleGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRbacRoleGroupsResponse.ProtoReflect.Descriptor instead.
 func (*GetRbacRoleGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{98}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *GetRbacRoleGroupsResponse) GetGroupNames() []string {
@@ -4877,7 +5066,7 @@ type MyPermissionAuditRow struct {
 
 func (x *MyPermissionAuditRow) Reset() {
 	*x = MyPermissionAuditRow{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[99]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4889,7 +5078,7 @@ func (x *MyPermissionAuditRow) String() string {
 func (*MyPermissionAuditRow) ProtoMessage() {}
 
 func (x *MyPermissionAuditRow) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[99]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4902,7 +5091,7 @@ func (x *MyPermissionAuditRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MyPermissionAuditRow.ProtoReflect.Descriptor instead.
 func (*MyPermissionAuditRow) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{99}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *MyPermissionAuditRow) GetPermission() string {
@@ -4934,7 +5123,7 @@ type GetMyPermissionsAuditRequest struct {
 
 func (x *GetMyPermissionsAuditRequest) Reset() {
 	*x = GetMyPermissionsAuditRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[100]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4946,7 +5135,7 @@ func (x *GetMyPermissionsAuditRequest) String() string {
 func (*GetMyPermissionsAuditRequest) ProtoMessage() {}
 
 func (x *GetMyPermissionsAuditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[100]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4959,7 +5148,7 @@ func (x *GetMyPermissionsAuditRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPermissionsAuditRequest.ProtoReflect.Descriptor instead.
 func (*GetMyPermissionsAuditRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{100}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{104}
 }
 
 type GetMyPermissionsAuditResponse struct {
@@ -4974,7 +5163,7 @@ type GetMyPermissionsAuditResponse struct {
 
 func (x *GetMyPermissionsAuditResponse) Reset() {
 	*x = GetMyPermissionsAuditResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[101]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4986,7 +5175,7 @@ func (x *GetMyPermissionsAuditResponse) String() string {
 func (*GetMyPermissionsAuditResponse) ProtoMessage() {}
 
 func (x *GetMyPermissionsAuditResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[101]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4999,7 +5188,7 @@ func (x *GetMyPermissionsAuditResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPermissionsAuditResponse.ProtoReflect.Descriptor instead.
 func (*GetMyPermissionsAuditResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{101}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *GetMyPermissionsAuditResponse) GetGroupNames() []string {
@@ -5041,7 +5230,7 @@ type UserGroup struct {
 
 func (x *UserGroup) Reset() {
 	*x = UserGroup{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[102]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5053,7 +5242,7 @@ func (x *UserGroup) String() string {
 func (*UserGroup) ProtoMessage() {}
 
 func (x *UserGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[102]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5066,7 +5255,7 @@ func (x *UserGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserGroup.ProtoReflect.Descriptor instead.
 func (*UserGroup) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{102}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *UserGroup) GetId() int32 {
@@ -5098,7 +5287,7 @@ type ListUserGroupsRequest struct {
 
 func (x *ListUserGroupsRequest) Reset() {
 	*x = ListUserGroupsRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[103]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5110,7 +5299,7 @@ func (x *ListUserGroupsRequest) String() string {
 func (*ListUserGroupsRequest) ProtoMessage() {}
 
 func (x *ListUserGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[103]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5123,7 +5312,7 @@ func (x *ListUserGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserGroupsRequest.ProtoReflect.Descriptor instead.
 func (*ListUserGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{103}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{107}
 }
 
 type ListUserGroupsResponse struct {
@@ -5135,7 +5324,7 @@ type ListUserGroupsResponse struct {
 
 func (x *ListUserGroupsResponse) Reset() {
 	*x = ListUserGroupsResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[104]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5147,7 +5336,7 @@ func (x *ListUserGroupsResponse) String() string {
 func (*ListUserGroupsResponse) ProtoMessage() {}
 
 func (x *ListUserGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[104]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5160,7 +5349,7 @@ func (x *ListUserGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserGroupsResponse.ProtoReflect.Descriptor instead.
 func (*ListUserGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{104}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ListUserGroupsResponse) GetGroups() []*UserGroup {
@@ -5179,7 +5368,7 @@ type CreateUserGroupRequest struct {
 
 func (x *CreateUserGroupRequest) Reset() {
 	*x = CreateUserGroupRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[105]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5191,7 +5380,7 @@ func (x *CreateUserGroupRequest) String() string {
 func (*CreateUserGroupRequest) ProtoMessage() {}
 
 func (x *CreateUserGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[105]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5204,7 +5393,7 @@ func (x *CreateUserGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserGroupRequest.ProtoReflect.Descriptor instead.
 func (*CreateUserGroupRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{105}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *CreateUserGroupRequest) GetName() string {
@@ -5223,7 +5412,7 @@ type CreateUserGroupResponse struct {
 
 func (x *CreateUserGroupResponse) Reset() {
 	*x = CreateUserGroupResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[106]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5235,7 +5424,7 @@ func (x *CreateUserGroupResponse) String() string {
 func (*CreateUserGroupResponse) ProtoMessage() {}
 
 func (x *CreateUserGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[106]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5248,7 +5437,7 @@ func (x *CreateUserGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserGroupResponse.ProtoReflect.Descriptor instead.
 func (*CreateUserGroupResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{106}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *CreateUserGroupResponse) GetGroup() *UserGroup {
@@ -5267,7 +5456,7 @@ type DeleteUserGroupRequest struct {
 
 func (x *DeleteUserGroupRequest) Reset() {
 	*x = DeleteUserGroupRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[107]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5279,7 +5468,7 @@ func (x *DeleteUserGroupRequest) String() string {
 func (*DeleteUserGroupRequest) ProtoMessage() {}
 
 func (x *DeleteUserGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[107]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5292,7 +5481,7 @@ func (x *DeleteUserGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserGroupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserGroupRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{107}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *DeleteUserGroupRequest) GetGroupId() int32 {
@@ -5310,7 +5499,7 @@ type DeleteUserGroupResponse struct {
 
 func (x *DeleteUserGroupResponse) Reset() {
 	*x = DeleteUserGroupResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[108]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5322,7 +5511,7 @@ func (x *DeleteUserGroupResponse) String() string {
 func (*DeleteUserGroupResponse) ProtoMessage() {}
 
 func (x *DeleteUserGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[108]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5335,7 +5524,7 @@ func (x *DeleteUserGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserGroupResponse.ProtoReflect.Descriptor instead.
 func (*DeleteUserGroupResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{108}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{112}
 }
 
 type GetUserGroupMembersRequest struct {
@@ -5347,7 +5536,7 @@ type GetUserGroupMembersRequest struct {
 
 func (x *GetUserGroupMembersRequest) Reset() {
 	*x = GetUserGroupMembersRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[109]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5359,7 +5548,7 @@ func (x *GetUserGroupMembersRequest) String() string {
 func (*GetUserGroupMembersRequest) ProtoMessage() {}
 
 func (x *GetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[109]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5372,7 +5561,7 @@ func (x *GetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupMembersRequest.ProtoReflect.Descriptor instead.
 func (*GetUserGroupMembersRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{109}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *GetUserGroupMembersRequest) GetGroupId() int32 {
@@ -5391,7 +5580,7 @@ type GetUserGroupMembersResponse struct {
 
 func (x *GetUserGroupMembersResponse) Reset() {
 	*x = GetUserGroupMembersResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[110]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5403,7 +5592,7 @@ func (x *GetUserGroupMembersResponse) String() string {
 func (*GetUserGroupMembersResponse) ProtoMessage() {}
 
 func (x *GetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[110]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5416,7 +5605,7 @@ func (x *GetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupMembersResponse.ProtoReflect.Descriptor instead.
 func (*GetUserGroupMembersResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{110}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *GetUserGroupMembersResponse) GetMembers() []*UserAccount {
@@ -5436,7 +5625,7 @@ type SetUserGroupMembersRequest struct {
 
 func (x *SetUserGroupMembersRequest) Reset() {
 	*x = SetUserGroupMembersRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[111]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5448,7 +5637,7 @@ func (x *SetUserGroupMembersRequest) String() string {
 func (*SetUserGroupMembersRequest) ProtoMessage() {}
 
 func (x *SetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[111]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5461,7 +5650,7 @@ func (x *SetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupMembersRequest.ProtoReflect.Descriptor instead.
 func (*SetUserGroupMembersRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{111}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *SetUserGroupMembersRequest) GetGroupId() int32 {
@@ -5487,7 +5676,7 @@ type SetUserGroupMembersResponse struct {
 
 func (x *SetUserGroupMembersResponse) Reset() {
 	*x = SetUserGroupMembersResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[112]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5499,7 +5688,7 @@ func (x *SetUserGroupMembersResponse) String() string {
 func (*SetUserGroupMembersResponse) ProtoMessage() {}
 
 func (x *SetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[112]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5512,7 +5701,7 @@ func (x *SetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupMembersResponse.ProtoReflect.Descriptor instead.
 func (*SetUserGroupMembersResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{112}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *SetUserGroupMembersResponse) GetStandardResponse() *StandardResponse {
@@ -5531,7 +5720,7 @@ type ImpersonateUserRequest struct {
 
 func (x *ImpersonateUserRequest) Reset() {
 	*x = ImpersonateUserRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[113]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5543,7 +5732,7 @@ func (x *ImpersonateUserRequest) String() string {
 func (*ImpersonateUserRequest) ProtoMessage() {}
 
 func (x *ImpersonateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[113]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5556,7 +5745,7 @@ func (x *ImpersonateUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImpersonateUserRequest.ProtoReflect.Descriptor instead.
 func (*ImpersonateUserRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{113}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ImpersonateUserRequest) GetUserId() int32 {
@@ -5575,7 +5764,7 @@ type ImpersonateUserResponse struct {
 
 func (x *ImpersonateUserResponse) Reset() {
 	*x = ImpersonateUserResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[114]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5587,7 +5776,7 @@ func (x *ImpersonateUserResponse) String() string {
 func (*ImpersonateUserResponse) ProtoMessage() {}
 
 func (x *ImpersonateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[114]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5600,7 +5789,7 @@ func (x *ImpersonateUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImpersonateUserResponse.ProtoReflect.Descriptor instead.
 func (*ImpersonateUserResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{114}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ImpersonateUserResponse) GetStandardResponse() *StandardResponse {
@@ -5618,7 +5807,7 @@ type StopImpersonationRequest struct {
 
 func (x *StopImpersonationRequest) Reset() {
 	*x = StopImpersonationRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[115]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5630,7 +5819,7 @@ func (x *StopImpersonationRequest) String() string {
 func (*StopImpersonationRequest) ProtoMessage() {}
 
 func (x *StopImpersonationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[115]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5643,7 +5832,7 @@ func (x *StopImpersonationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopImpersonationRequest.ProtoReflect.Descriptor instead.
 func (*StopImpersonationRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{115}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{119}
 }
 
 type StopImpersonationResponse struct {
@@ -5655,7 +5844,7 @@ type StopImpersonationResponse struct {
 
 func (x *StopImpersonationResponse) Reset() {
 	*x = StopImpersonationResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[116]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5667,7 +5856,7 @@ func (x *StopImpersonationResponse) String() string {
 func (*StopImpersonationResponse) ProtoMessage() {}
 
 func (x *StopImpersonationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[116]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5680,7 +5869,7 @@ func (x *StopImpersonationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopImpersonationResponse.ProtoReflect.Descriptor instead.
 func (*StopImpersonationResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{116}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *StopImpersonationResponse) GetStandardResponse() *StandardResponse {
@@ -5703,7 +5892,7 @@ type ApiKey struct {
 
 func (x *ApiKey) Reset() {
 	*x = ApiKey{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[117]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5715,7 +5904,7 @@ func (x *ApiKey) String() string {
 func (*ApiKey) ProtoMessage() {}
 
 func (x *ApiKey) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[117]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5728,7 +5917,7 @@ func (x *ApiKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiKey.ProtoReflect.Descriptor instead.
 func (*ApiKey) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{117}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *ApiKey) GetId() int32 {
@@ -5774,7 +5963,7 @@ type ListApiKeysRequest struct {
 
 func (x *ListApiKeysRequest) Reset() {
 	*x = ListApiKeysRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[118]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5786,7 +5975,7 @@ func (x *ListApiKeysRequest) String() string {
 func (*ListApiKeysRequest) ProtoMessage() {}
 
 func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[118]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5799,7 +5988,7 @@ func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListApiKeysRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{118}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{122}
 }
 
 type ListApiKeysResponse struct {
@@ -5811,7 +6000,7 @@ type ListApiKeysResponse struct {
 
 func (x *ListApiKeysResponse) Reset() {
 	*x = ListApiKeysResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[119]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5823,7 +6012,7 @@ func (x *ListApiKeysResponse) String() string {
 func (*ListApiKeysResponse) ProtoMessage() {}
 
 func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[119]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5836,7 +6025,7 @@ func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListApiKeysResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{119}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *ListApiKeysResponse) GetKeys() []*ApiKey {
@@ -5856,7 +6045,7 @@ type CreateApiKeyRequest struct {
 
 func (x *CreateApiKeyRequest) Reset() {
 	*x = CreateApiKeyRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[120]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5868,7 +6057,7 @@ func (x *CreateApiKeyRequest) String() string {
 func (*CreateApiKeyRequest) ProtoMessage() {}
 
 func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[120]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5881,7 +6070,7 @@ func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{120}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *CreateApiKeyRequest) GetName() string {
@@ -5908,7 +6097,7 @@ type CreateApiKeyResponse struct {
 
 func (x *CreateApiKeyResponse) Reset() {
 	*x = CreateApiKeyResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[121]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5920,7 +6109,7 @@ func (x *CreateApiKeyResponse) String() string {
 func (*CreateApiKeyResponse) ProtoMessage() {}
 
 func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[121]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5933,7 +6122,7 @@ func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{121}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *CreateApiKeyResponse) GetKey() *ApiKey {
@@ -5959,7 +6148,7 @@ type DeleteApiKeyRequest struct {
 
 func (x *DeleteApiKeyRequest) Reset() {
 	*x = DeleteApiKeyRequest{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[122]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5971,7 +6160,7 @@ func (x *DeleteApiKeyRequest) String() string {
 func (*DeleteApiKeyRequest) ProtoMessage() {}
 
 func (x *DeleteApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[122]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5984,7 +6173,7 @@ func (x *DeleteApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*DeleteApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{122}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *DeleteApiKeyRequest) GetId() int32 {
@@ -6002,7 +6191,7 @@ type DeleteApiKeyResponse struct {
 
 func (x *DeleteApiKeyResponse) Reset() {
 	*x = DeleteApiKeyResponse{}
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[123]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6014,7 +6203,7 @@ func (x *DeleteApiKeyResponse) String() string {
 func (*DeleteApiKeyResponse) ProtoMessage() {}
 
 func (x *DeleteApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[123]
+	mi := &file_wacky_tracky_clientapi_v1_wt_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6027,7 +6216,7 @@ func (x *DeleteApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*DeleteApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{123}
+	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP(), []int{127}
 }
 
 var File_wacky_tracky_clientapi_v1_wt_proto protoreflect.FileDescriptor
@@ -6214,7 +6403,7 @@ const file_wacky_tracky_clientapi_v1_wt_proto_rawDesc = "" +
 	"\x10StandardResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"\x12\n" +
-	"\x10GetStatusRequest\"\x8f\x03\n" +
+	"\x10GetStatusRequest\"\xb2\x03\n" +
 	"\x11GetStatusResponse\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12 \n" +
 	"\fis_logged_in\x18\x02 \x01(\bR\n" +
@@ -6225,7 +6414,9 @@ const file_wacky_tracky_clientapi_v1_wt_proto_rawDesc = "" +
 	"\x15impersonator_username\x18\x06 \x01(\tR\x14impersonatorUsername\x12.\n" +
 	"\x13uses_secure_cookies\x18\a \x01(\bR\x11usesSecureCookies\x12,\n" +
 	"\x12account_created_at\x18\b \x01(\tR\x10accountCreatedAt\x12'\n" +
-	"\x0fdatabase_driver\x18\t \x01(\tR\x0edatabaseDriver\"]\n" +
+	"\x0fdatabase_driver\x18\t \x01(\tR\x0edatabaseDriver\x12!\n" +
+	"\fdisplay_name\x18\n" +
+	" \x01(\tR\vdisplayName\"]\n" +
 	"#LoginWithUsernameAndPasswordRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x9b\x01\n" +
@@ -6239,7 +6430,15 @@ const file_wacky_tracky_clientapi_v1_wt_proto_rawDesc = "" +
 	"\x10current_password\x18\x01 \x01(\tR\x0fcurrentPassword\x12!\n" +
 	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"q\n" +
 	"\x16ChangePasswordResponse\x12W\n" +
-	"\x11standard_response\x18\x01 \x01(\v2*.wackytracky.clientapi.v1.StandardResponseR\x10standardResponse\"\xbd\x01\n" +
+	"\x11standard_response\x18\x01 \x01(\v2*.wackytracky.clientapi.v1.StandardResponseR\x10standardResponse\"\x1b\n" +
+	"\x19GetUserPreferencesRequest\"?\n" +
+	"\x1aGetUserPreferencesResponse\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\"?\n" +
+	"\x1aSaveUserPreferencesRequest\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\"\x99\x01\n" +
+	"\x1bSaveUserPreferencesResponse\x12W\n" +
+	"\x11standard_response\x18\x01 \x01(\v2*.wackytracky.clientapi.v1.StandardResponseR\x10standardResponse\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"\xbd\x01\n" +
 	"\vUserAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x1d\n" +
@@ -6391,14 +6590,16 @@ const file_wacky_tracky_clientapi_v1_wt_proto_rawDesc = "" +
 	"\x06secret\x18\x02 \x01(\tR\x06secret\"%\n" +
 	"\x13DeleteApiKeyRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\"\x16\n" +
-	"\x14DeleteApiKeyResponse2\x853\n" +
+	"\x14DeleteApiKeyResponse2\x905\n" +
 	"\x18WackyTrackyClientService\x12`\n" +
 	"\aVersion\x12(.wackytracky.clientapi.v1.VersionRequest\x1a).wackytracky.clientapi.v1.VersionResponse\"\x00\x12W\n" +
 	"\x04Init\x12%.wackytracky.clientapi.v1.InitRequest\x1a&.wackytracky.clientapi.v1.InitResponse\"\x00\x12f\n" +
 	"\tGetStatus\x12*.wackytracky.clientapi.v1.GetStatusRequest\x1a+.wackytracky.clientapi.v1.GetStatusResponse\"\x00\x12\x9f\x01\n" +
 	"\x1cLoginWithUsernameAndPassword\x12=.wackytracky.clientapi.v1.LoginWithUsernameAndPasswordRequest\x1a>.wackytracky.clientapi.v1.LoginWithUsernameAndPasswordResponse\"\x00\x12]\n" +
 	"\x06Logout\x12'.wackytracky.clientapi.v1.LogoutRequest\x1a(.wackytracky.clientapi.v1.LogoutResponse\"\x00\x12u\n" +
-	"\x0eChangePassword\x12/.wackytracky.clientapi.v1.ChangePasswordRequest\x1a0.wackytracky.clientapi.v1.ChangePasswordResponse\"\x00\x12c\n" +
+	"\x0eChangePassword\x12/.wackytracky.clientapi.v1.ChangePasswordRequest\x1a0.wackytracky.clientapi.v1.ChangePasswordResponse\"\x00\x12\x81\x01\n" +
+	"\x12GetUserPreferences\x123.wackytracky.clientapi.v1.GetUserPreferencesRequest\x1a4.wackytracky.clientapi.v1.GetUserPreferencesResponse\"\x00\x12\x84\x01\n" +
+	"\x13SaveUserPreferences\x124.wackytracky.clientapi.v1.SaveUserPreferencesRequest\x1a5.wackytracky.clientapi.v1.SaveUserPreferencesResponse\"\x00\x12c\n" +
 	"\bGetUsers\x12).wackytracky.clientapi.v1.GetUsersRequest\x1a*.wackytracky.clientapi.v1.GetUsersResponse\"\x00\x12`\n" +
 	"\aGetUser\x12(.wackytracky.clientapi.v1.GetUserRequest\x1a).wackytracky.clientapi.v1.GetUserResponse\"\x00\x12i\n" +
 	"\n" +
@@ -6472,7 +6673,7 @@ func file_wacky_tracky_clientapi_v1_wt_proto_rawDescGZIP() []byte {
 	return file_wacky_tracky_clientapi_v1_wt_proto_rawDescData
 }
 
-var file_wacky_tracky_clientapi_v1_wt_proto_msgTypes = make([]protoimpl.MessageInfo, 129)
+var file_wacky_tracky_clientapi_v1_wt_proto_msgTypes = make([]protoimpl.MessageInfo, 133)
 var file_wacky_tracky_clientapi_v1_wt_proto_goTypes = []any{
 	(*List)(nil),                                 // 0: wackytracky.clientapi.v1.List
 	(*GetListsRequest)(nil),                      // 1: wackytracky.clientapi.v1.GetListsRequest
@@ -6541,68 +6742,72 @@ var file_wacky_tracky_clientapi_v1_wt_proto_goTypes = []any{
 	(*LogoutResponse)(nil),                       // 64: wackytracky.clientapi.v1.LogoutResponse
 	(*ChangePasswordRequest)(nil),                // 65: wackytracky.clientapi.v1.ChangePasswordRequest
 	(*ChangePasswordResponse)(nil),               // 66: wackytracky.clientapi.v1.ChangePasswordResponse
-	(*UserAccount)(nil),                          // 67: wackytracky.clientapi.v1.UserAccount
-	(*GetUsersRequest)(nil),                      // 68: wackytracky.clientapi.v1.GetUsersRequest
-	(*GetUsersResponse)(nil),                     // 69: wackytracky.clientapi.v1.GetUsersResponse
-	(*GetUserRequest)(nil),                       // 70: wackytracky.clientapi.v1.GetUserRequest
-	(*GetUserResponse)(nil),                      // 71: wackytracky.clientapi.v1.GetUserResponse
-	(*CreateUserRequest)(nil),                    // 72: wackytracky.clientapi.v1.CreateUserRequest
-	(*CreateUserResponse)(nil),                   // 73: wackytracky.clientapi.v1.CreateUserResponse
-	(*DeleteUserRequest)(nil),                    // 74: wackytracky.clientapi.v1.DeleteUserRequest
-	(*DeleteUserResponse)(nil),                   // 75: wackytracky.clientapi.v1.DeleteUserResponse
-	(*ResetUserPasswordRequest)(nil),             // 76: wackytracky.clientapi.v1.ResetUserPasswordRequest
-	(*ResetUserPasswordResponse)(nil),            // 77: wackytracky.clientapi.v1.ResetUserPasswordResponse
-	(*RbacPermission)(nil),                       // 78: wackytracky.clientapi.v1.RbacPermission
-	(*RbacRole)(nil),                             // 79: wackytracky.clientapi.v1.RbacRole
-	(*ListRbacPermissionsRequest)(nil),           // 80: wackytracky.clientapi.v1.ListRbacPermissionsRequest
-	(*ListRbacPermissionsResponse)(nil),          // 81: wackytracky.clientapi.v1.ListRbacPermissionsResponse
-	(*ListRbacRolesRequest)(nil),                 // 82: wackytracky.clientapi.v1.ListRbacRolesRequest
-	(*ListRbacRolesResponse)(nil),                // 83: wackytracky.clientapi.v1.ListRbacRolesResponse
-	(*CreateRbacRoleRequest)(nil),                // 84: wackytracky.clientapi.v1.CreateRbacRoleRequest
-	(*CreateRbacRoleResponse)(nil),               // 85: wackytracky.clientapi.v1.CreateRbacRoleResponse
-	(*UpdateRbacRoleRequest)(nil),                // 86: wackytracky.clientapi.v1.UpdateRbacRoleRequest
-	(*DeleteRbacRoleRequest)(nil),                // 87: wackytracky.clientapi.v1.DeleteRbacRoleRequest
-	(*DeleteRbacRoleResponse)(nil),               // 88: wackytracky.clientapi.v1.DeleteRbacRoleResponse
-	(*GetUserRbacRolesRequest)(nil),              // 89: wackytracky.clientapi.v1.GetUserRbacRolesRequest
-	(*GetUserRbacRolesResponse)(nil),             // 90: wackytracky.clientapi.v1.GetUserRbacRolesResponse
-	(*GetUserGroupRbacRolesRequest)(nil),         // 91: wackytracky.clientapi.v1.GetUserGroupRbacRolesRequest
-	(*GetUserGroupRbacRolesResponse)(nil),        // 92: wackytracky.clientapi.v1.GetUserGroupRbacRolesResponse
-	(*SetUserGroupRbacRolesRequest)(nil),         // 93: wackytracky.clientapi.v1.SetUserGroupRbacRolesRequest
-	(*SetUserGroupRbacRolesResponse)(nil),        // 94: wackytracky.clientapi.v1.SetUserGroupRbacRolesResponse
-	(*GetRbacRoleUsersRequest)(nil),              // 95: wackytracky.clientapi.v1.GetRbacRoleUsersRequest
-	(*GetRbacRoleUsersResponse)(nil),             // 96: wackytracky.clientapi.v1.GetRbacRoleUsersResponse
-	(*GetRbacRoleGroupsRequest)(nil),             // 97: wackytracky.clientapi.v1.GetRbacRoleGroupsRequest
-	(*GetRbacRoleGroupsResponse)(nil),            // 98: wackytracky.clientapi.v1.GetRbacRoleGroupsResponse
-	(*MyPermissionAuditRow)(nil),                 // 99: wackytracky.clientapi.v1.MyPermissionAuditRow
-	(*GetMyPermissionsAuditRequest)(nil),         // 100: wackytracky.clientapi.v1.GetMyPermissionsAuditRequest
-	(*GetMyPermissionsAuditResponse)(nil),        // 101: wackytracky.clientapi.v1.GetMyPermissionsAuditResponse
-	(*UserGroup)(nil),                            // 102: wackytracky.clientapi.v1.UserGroup
-	(*ListUserGroupsRequest)(nil),                // 103: wackytracky.clientapi.v1.ListUserGroupsRequest
-	(*ListUserGroupsResponse)(nil),               // 104: wackytracky.clientapi.v1.ListUserGroupsResponse
-	(*CreateUserGroupRequest)(nil),               // 105: wackytracky.clientapi.v1.CreateUserGroupRequest
-	(*CreateUserGroupResponse)(nil),              // 106: wackytracky.clientapi.v1.CreateUserGroupResponse
-	(*DeleteUserGroupRequest)(nil),               // 107: wackytracky.clientapi.v1.DeleteUserGroupRequest
-	(*DeleteUserGroupResponse)(nil),              // 108: wackytracky.clientapi.v1.DeleteUserGroupResponse
-	(*GetUserGroupMembersRequest)(nil),           // 109: wackytracky.clientapi.v1.GetUserGroupMembersRequest
-	(*GetUserGroupMembersResponse)(nil),          // 110: wackytracky.clientapi.v1.GetUserGroupMembersResponse
-	(*SetUserGroupMembersRequest)(nil),           // 111: wackytracky.clientapi.v1.SetUserGroupMembersRequest
-	(*SetUserGroupMembersResponse)(nil),          // 112: wackytracky.clientapi.v1.SetUserGroupMembersResponse
-	(*ImpersonateUserRequest)(nil),               // 113: wackytracky.clientapi.v1.ImpersonateUserRequest
-	(*ImpersonateUserResponse)(nil),              // 114: wackytracky.clientapi.v1.ImpersonateUserResponse
-	(*StopImpersonationRequest)(nil),             // 115: wackytracky.clientapi.v1.StopImpersonationRequest
-	(*StopImpersonationResponse)(nil),            // 116: wackytracky.clientapi.v1.StopImpersonationResponse
-	(*ApiKey)(nil),                               // 117: wackytracky.clientapi.v1.ApiKey
-	(*ListApiKeysRequest)(nil),                   // 118: wackytracky.clientapi.v1.ListApiKeysRequest
-	(*ListApiKeysResponse)(nil),                  // 119: wackytracky.clientapi.v1.ListApiKeysResponse
-	(*CreateApiKeyRequest)(nil),                  // 120: wackytracky.clientapi.v1.CreateApiKeyRequest
-	(*CreateApiKeyResponse)(nil),                 // 121: wackytracky.clientapi.v1.CreateApiKeyResponse
-	(*DeleteApiKeyRequest)(nil),                  // 122: wackytracky.clientapi.v1.DeleteApiKeyRequest
-	(*DeleteApiKeyResponse)(nil),                 // 123: wackytracky.clientapi.v1.DeleteApiKeyResponse
-	nil,                                          // 124: wackytracky.clientapi.v1.GetTaskMetadataResponse.FieldsEntry
-	nil,                                          // 125: wackytracky.clientapi.v1.TaskPropertyProps.PropsEntry
-	nil,                                          // 126: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.TagPropertiesEntry
-	nil,                                          // 127: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.ContextPropertiesEntry
-	nil,                                          // 128: wackytracky.clientapi.v1.ListTasksResponse.TreeEntry
+	(*GetUserPreferencesRequest)(nil),            // 67: wackytracky.clientapi.v1.GetUserPreferencesRequest
+	(*GetUserPreferencesResponse)(nil),           // 68: wackytracky.clientapi.v1.GetUserPreferencesResponse
+	(*SaveUserPreferencesRequest)(nil),           // 69: wackytracky.clientapi.v1.SaveUserPreferencesRequest
+	(*SaveUserPreferencesResponse)(nil),          // 70: wackytracky.clientapi.v1.SaveUserPreferencesResponse
+	(*UserAccount)(nil),                          // 71: wackytracky.clientapi.v1.UserAccount
+	(*GetUsersRequest)(nil),                      // 72: wackytracky.clientapi.v1.GetUsersRequest
+	(*GetUsersResponse)(nil),                     // 73: wackytracky.clientapi.v1.GetUsersResponse
+	(*GetUserRequest)(nil),                       // 74: wackytracky.clientapi.v1.GetUserRequest
+	(*GetUserResponse)(nil),                      // 75: wackytracky.clientapi.v1.GetUserResponse
+	(*CreateUserRequest)(nil),                    // 76: wackytracky.clientapi.v1.CreateUserRequest
+	(*CreateUserResponse)(nil),                   // 77: wackytracky.clientapi.v1.CreateUserResponse
+	(*DeleteUserRequest)(nil),                    // 78: wackytracky.clientapi.v1.DeleteUserRequest
+	(*DeleteUserResponse)(nil),                   // 79: wackytracky.clientapi.v1.DeleteUserResponse
+	(*ResetUserPasswordRequest)(nil),             // 80: wackytracky.clientapi.v1.ResetUserPasswordRequest
+	(*ResetUserPasswordResponse)(nil),            // 81: wackytracky.clientapi.v1.ResetUserPasswordResponse
+	(*RbacPermission)(nil),                       // 82: wackytracky.clientapi.v1.RbacPermission
+	(*RbacRole)(nil),                             // 83: wackytracky.clientapi.v1.RbacRole
+	(*ListRbacPermissionsRequest)(nil),           // 84: wackytracky.clientapi.v1.ListRbacPermissionsRequest
+	(*ListRbacPermissionsResponse)(nil),          // 85: wackytracky.clientapi.v1.ListRbacPermissionsResponse
+	(*ListRbacRolesRequest)(nil),                 // 86: wackytracky.clientapi.v1.ListRbacRolesRequest
+	(*ListRbacRolesResponse)(nil),                // 87: wackytracky.clientapi.v1.ListRbacRolesResponse
+	(*CreateRbacRoleRequest)(nil),                // 88: wackytracky.clientapi.v1.CreateRbacRoleRequest
+	(*CreateRbacRoleResponse)(nil),               // 89: wackytracky.clientapi.v1.CreateRbacRoleResponse
+	(*UpdateRbacRoleRequest)(nil),                // 90: wackytracky.clientapi.v1.UpdateRbacRoleRequest
+	(*DeleteRbacRoleRequest)(nil),                // 91: wackytracky.clientapi.v1.DeleteRbacRoleRequest
+	(*DeleteRbacRoleResponse)(nil),               // 92: wackytracky.clientapi.v1.DeleteRbacRoleResponse
+	(*GetUserRbacRolesRequest)(nil),              // 93: wackytracky.clientapi.v1.GetUserRbacRolesRequest
+	(*GetUserRbacRolesResponse)(nil),             // 94: wackytracky.clientapi.v1.GetUserRbacRolesResponse
+	(*GetUserGroupRbacRolesRequest)(nil),         // 95: wackytracky.clientapi.v1.GetUserGroupRbacRolesRequest
+	(*GetUserGroupRbacRolesResponse)(nil),        // 96: wackytracky.clientapi.v1.GetUserGroupRbacRolesResponse
+	(*SetUserGroupRbacRolesRequest)(nil),         // 97: wackytracky.clientapi.v1.SetUserGroupRbacRolesRequest
+	(*SetUserGroupRbacRolesResponse)(nil),        // 98: wackytracky.clientapi.v1.SetUserGroupRbacRolesResponse
+	(*GetRbacRoleUsersRequest)(nil),              // 99: wackytracky.clientapi.v1.GetRbacRoleUsersRequest
+	(*GetRbacRoleUsersResponse)(nil),             // 100: wackytracky.clientapi.v1.GetRbacRoleUsersResponse
+	(*GetRbacRoleGroupsRequest)(nil),             // 101: wackytracky.clientapi.v1.GetRbacRoleGroupsRequest
+	(*GetRbacRoleGroupsResponse)(nil),            // 102: wackytracky.clientapi.v1.GetRbacRoleGroupsResponse
+	(*MyPermissionAuditRow)(nil),                 // 103: wackytracky.clientapi.v1.MyPermissionAuditRow
+	(*GetMyPermissionsAuditRequest)(nil),         // 104: wackytracky.clientapi.v1.GetMyPermissionsAuditRequest
+	(*GetMyPermissionsAuditResponse)(nil),        // 105: wackytracky.clientapi.v1.GetMyPermissionsAuditResponse
+	(*UserGroup)(nil),                            // 106: wackytracky.clientapi.v1.UserGroup
+	(*ListUserGroupsRequest)(nil),                // 107: wackytracky.clientapi.v1.ListUserGroupsRequest
+	(*ListUserGroupsResponse)(nil),               // 108: wackytracky.clientapi.v1.ListUserGroupsResponse
+	(*CreateUserGroupRequest)(nil),               // 109: wackytracky.clientapi.v1.CreateUserGroupRequest
+	(*CreateUserGroupResponse)(nil),              // 110: wackytracky.clientapi.v1.CreateUserGroupResponse
+	(*DeleteUserGroupRequest)(nil),               // 111: wackytracky.clientapi.v1.DeleteUserGroupRequest
+	(*DeleteUserGroupResponse)(nil),              // 112: wackytracky.clientapi.v1.DeleteUserGroupResponse
+	(*GetUserGroupMembersRequest)(nil),           // 113: wackytracky.clientapi.v1.GetUserGroupMembersRequest
+	(*GetUserGroupMembersResponse)(nil),          // 114: wackytracky.clientapi.v1.GetUserGroupMembersResponse
+	(*SetUserGroupMembersRequest)(nil),           // 115: wackytracky.clientapi.v1.SetUserGroupMembersRequest
+	(*SetUserGroupMembersResponse)(nil),          // 116: wackytracky.clientapi.v1.SetUserGroupMembersResponse
+	(*ImpersonateUserRequest)(nil),               // 117: wackytracky.clientapi.v1.ImpersonateUserRequest
+	(*ImpersonateUserResponse)(nil),              // 118: wackytracky.clientapi.v1.ImpersonateUserResponse
+	(*StopImpersonationRequest)(nil),             // 119: wackytracky.clientapi.v1.StopImpersonationRequest
+	(*StopImpersonationResponse)(nil),            // 120: wackytracky.clientapi.v1.StopImpersonationResponse
+	(*ApiKey)(nil),                               // 121: wackytracky.clientapi.v1.ApiKey
+	(*ListApiKeysRequest)(nil),                   // 122: wackytracky.clientapi.v1.ListApiKeysRequest
+	(*ListApiKeysResponse)(nil),                  // 123: wackytracky.clientapi.v1.ListApiKeysResponse
+	(*CreateApiKeyRequest)(nil),                  // 124: wackytracky.clientapi.v1.CreateApiKeyRequest
+	(*CreateApiKeyResponse)(nil),                 // 125: wackytracky.clientapi.v1.CreateApiKeyResponse
+	(*DeleteApiKeyRequest)(nil),                  // 126: wackytracky.clientapi.v1.DeleteApiKeyRequest
+	(*DeleteApiKeyResponse)(nil),                 // 127: wackytracky.clientapi.v1.DeleteApiKeyResponse
+	nil,                                          // 128: wackytracky.clientapi.v1.GetTaskMetadataResponse.FieldsEntry
+	nil,                                          // 129: wackytracky.clientapi.v1.TaskPropertyProps.PropsEntry
+	nil,                                          // 130: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.TagPropertiesEntry
+	nil,                                          // 131: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.ContextPropertiesEntry
+	nil,                                          // 132: wackytracky.clientapi.v1.ListTasksResponse.TreeEntry
 }
 var file_wacky_tracky_clientapi_v1_wt_proto_depIdxs = []int32{
 	0,   // 0: wackytracky.clientapi.v1.GetListsResponse.lists:type_name -> wackytracky.clientapi.v1.List
@@ -6610,161 +6815,166 @@ var file_wacky_tracky_clientapi_v1_wt_proto_depIdxs = []int32{
 	35,  // 2: wackytracky.clientapi.v1.UpdateTaskResponse.task:type_name -> wackytracky.clientapi.v1.Task
 	35,  // 3: wackytracky.clientapi.v1.MoveTaskResponse.task:type_name -> wackytracky.clientapi.v1.Task
 	35,  // 4: wackytracky.clientapi.v1.ListCompletedTasksResponse.tasks:type_name -> wackytracky.clientapi.v1.Task
-	124, // 5: wackytracky.clientapi.v1.GetTaskMetadataResponse.fields:type_name -> wackytracky.clientapi.v1.GetTaskMetadataResponse.FieldsEntry
-	125, // 6: wackytracky.clientapi.v1.TaskPropertyProps.props:type_name -> wackytracky.clientapi.v1.TaskPropertyProps.PropsEntry
-	126, // 7: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.tag_properties:type_name -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.TagPropertiesEntry
-	127, // 8: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.context_properties:type_name -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.ContextPropertiesEntry
+	128, // 5: wackytracky.clientapi.v1.GetTaskMetadataResponse.fields:type_name -> wackytracky.clientapi.v1.GetTaskMetadataResponse.FieldsEntry
+	129, // 6: wackytracky.clientapi.v1.TaskPropertyProps.props:type_name -> wackytracky.clientapi.v1.TaskPropertyProps.PropsEntry
+	130, // 7: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.tag_properties:type_name -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.TagPropertiesEntry
+	131, // 8: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.context_properties:type_name -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.ContextPropertiesEntry
 	30,  // 9: wackytracky.clientapi.v1.GetTagsResponse.tags:type_name -> wackytracky.clientapi.v1.Tag
 	35,  // 10: wackytracky.clientapi.v1.ListTasksResponse.tasks:type_name -> wackytracky.clientapi.v1.Task
-	128, // 11: wackytracky.clientapi.v1.ListTasksResponse.tree:type_name -> wackytracky.clientapi.v1.ListTasksResponse.TreeEntry
+	132, // 11: wackytracky.clientapi.v1.ListTasksResponse.tree:type_name -> wackytracky.clientapi.v1.ListTasksResponse.TreeEntry
 	35,  // 12: wackytracky.clientapi.v1.SearchTasksResponse.tasks:type_name -> wackytracky.clientapi.v1.Task
 	53,  // 13: wackytracky.clientapi.v1.GetSavedSearchesResponse.saved_searches:type_name -> wackytracky.clientapi.v1.SavedSearch
 	53,  // 14: wackytracky.clientapi.v1.SetSavedSearchesRequest.saved_searches:type_name -> wackytracky.clientapi.v1.SavedSearch
 	58,  // 15: wackytracky.clientapi.v1.LoginWithUsernameAndPasswordResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
 	58,  // 16: wackytracky.clientapi.v1.LogoutResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
 	58,  // 17: wackytracky.clientapi.v1.ChangePasswordResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	102, // 18: wackytracky.clientapi.v1.UserAccount.user_groups:type_name -> wackytracky.clientapi.v1.UserGroup
-	67,  // 19: wackytracky.clientapi.v1.GetUsersResponse.users:type_name -> wackytracky.clientapi.v1.UserAccount
-	67,  // 20: wackytracky.clientapi.v1.GetUserResponse.user:type_name -> wackytracky.clientapi.v1.UserAccount
-	102, // 21: wackytracky.clientapi.v1.GetUserResponse.user_groups:type_name -> wackytracky.clientapi.v1.UserGroup
-	58,  // 22: wackytracky.clientapi.v1.CreateUserResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	67,  // 23: wackytracky.clientapi.v1.CreateUserResponse.user:type_name -> wackytracky.clientapi.v1.UserAccount
-	58,  // 24: wackytracky.clientapi.v1.DeleteUserResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	58,  // 25: wackytracky.clientapi.v1.ResetUserPasswordResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	78,  // 26: wackytracky.clientapi.v1.ListRbacPermissionsResponse.permissions:type_name -> wackytracky.clientapi.v1.RbacPermission
-	79,  // 27: wackytracky.clientapi.v1.ListRbacRolesResponse.roles:type_name -> wackytracky.clientapi.v1.RbacRole
-	79,  // 28: wackytracky.clientapi.v1.CreateRbacRoleResponse.role:type_name -> wackytracky.clientapi.v1.RbacRole
-	79,  // 29: wackytracky.clientapi.v1.GetUserRbacRolesResponse.roles:type_name -> wackytracky.clientapi.v1.RbacRole
-	58,  // 30: wackytracky.clientapi.v1.SetUserGroupRbacRolesResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	99,  // 31: wackytracky.clientapi.v1.GetMyPermissionsAuditResponse.permissions:type_name -> wackytracky.clientapi.v1.MyPermissionAuditRow
-	102, // 32: wackytracky.clientapi.v1.ListUserGroupsResponse.groups:type_name -> wackytracky.clientapi.v1.UserGroup
-	102, // 33: wackytracky.clientapi.v1.CreateUserGroupResponse.group:type_name -> wackytracky.clientapi.v1.UserGroup
-	67,  // 34: wackytracky.clientapi.v1.GetUserGroupMembersResponse.members:type_name -> wackytracky.clientapi.v1.UserAccount
-	58,  // 35: wackytracky.clientapi.v1.SetUserGroupMembersResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	58,  // 36: wackytracky.clientapi.v1.ImpersonateUserResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	58,  // 37: wackytracky.clientapi.v1.StopImpersonationResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
-	117, // 38: wackytracky.clientapi.v1.ListApiKeysResponse.keys:type_name -> wackytracky.clientapi.v1.ApiKey
-	117, // 39: wackytracky.clientapi.v1.CreateApiKeyResponse.key:type_name -> wackytracky.clientapi.v1.ApiKey
-	21,  // 40: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.TagPropertiesEntry.value:type_name -> wackytracky.clientapi.v1.TaskPropertyProps
-	21,  // 41: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.ContextPropertiesEntry.value:type_name -> wackytracky.clientapi.v1.TaskPropertyProps
-	37,  // 42: wackytracky.clientapi.v1.ListTasksResponse.TreeEntry.value:type_name -> wackytracky.clientapi.v1.TaskIdList
-	47,  // 43: wackytracky.clientapi.v1.WackyTrackyClientService.Version:input_type -> wackytracky.clientapi.v1.VersionRequest
-	45,  // 44: wackytracky.clientapi.v1.WackyTrackyClientService.Init:input_type -> wackytracky.clientapi.v1.InitRequest
-	59,  // 45: wackytracky.clientapi.v1.WackyTrackyClientService.GetStatus:input_type -> wackytracky.clientapi.v1.GetStatusRequest
-	61,  // 46: wackytracky.clientapi.v1.WackyTrackyClientService.LoginWithUsernameAndPassword:input_type -> wackytracky.clientapi.v1.LoginWithUsernameAndPasswordRequest
-	63,  // 47: wackytracky.clientapi.v1.WackyTrackyClientService.Logout:input_type -> wackytracky.clientapi.v1.LogoutRequest
-	65,  // 48: wackytracky.clientapi.v1.WackyTrackyClientService.ChangePassword:input_type -> wackytracky.clientapi.v1.ChangePasswordRequest
-	68,  // 49: wackytracky.clientapi.v1.WackyTrackyClientService.GetUsers:input_type -> wackytracky.clientapi.v1.GetUsersRequest
-	70,  // 50: wackytracky.clientapi.v1.WackyTrackyClientService.GetUser:input_type -> wackytracky.clientapi.v1.GetUserRequest
-	72,  // 51: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUser:input_type -> wackytracky.clientapi.v1.CreateUserRequest
-	74,  // 52: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUser:input_type -> wackytracky.clientapi.v1.DeleteUserRequest
-	76,  // 53: wackytracky.clientapi.v1.WackyTrackyClientService.ResetUserPassword:input_type -> wackytracky.clientapi.v1.ResetUserPasswordRequest
-	80,  // 54: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacPermissions:input_type -> wackytracky.clientapi.v1.ListRbacPermissionsRequest
-	82,  // 55: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacRoles:input_type -> wackytracky.clientapi.v1.ListRbacRolesRequest
-	84,  // 56: wackytracky.clientapi.v1.WackyTrackyClientService.CreateRbacRole:input_type -> wackytracky.clientapi.v1.CreateRbacRoleRequest
-	86,  // 57: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateRbacRole:input_type -> wackytracky.clientapi.v1.UpdateRbacRoleRequest
-	87,  // 58: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteRbacRole:input_type -> wackytracky.clientapi.v1.DeleteRbacRoleRequest
-	89,  // 59: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserRbacRoles:input_type -> wackytracky.clientapi.v1.GetUserRbacRolesRequest
-	91,  // 60: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupRbacRoles:input_type -> wackytracky.clientapi.v1.GetUserGroupRbacRolesRequest
-	93,  // 61: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupRbacRoles:input_type -> wackytracky.clientapi.v1.SetUserGroupRbacRolesRequest
-	95,  // 62: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleUsers:input_type -> wackytracky.clientapi.v1.GetRbacRoleUsersRequest
-	97,  // 63: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleGroups:input_type -> wackytracky.clientapi.v1.GetRbacRoleGroupsRequest
-	100, // 64: wackytracky.clientapi.v1.WackyTrackyClientService.GetMyPermissionsAudit:input_type -> wackytracky.clientapi.v1.GetMyPermissionsAuditRequest
-	103, // 65: wackytracky.clientapi.v1.WackyTrackyClientService.ListUserGroups:input_type -> wackytracky.clientapi.v1.ListUserGroupsRequest
-	105, // 66: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUserGroup:input_type -> wackytracky.clientapi.v1.CreateUserGroupRequest
-	107, // 67: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUserGroup:input_type -> wackytracky.clientapi.v1.DeleteUserGroupRequest
-	109, // 68: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupMembers:input_type -> wackytracky.clientapi.v1.GetUserGroupMembersRequest
-	111, // 69: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupMembers:input_type -> wackytracky.clientapi.v1.SetUserGroupMembersRequest
-	113, // 70: wackytracky.clientapi.v1.WackyTrackyClientService.ImpersonateUser:input_type -> wackytracky.clientapi.v1.ImpersonateUserRequest
-	115, // 71: wackytracky.clientapi.v1.WackyTrackyClientService.StopImpersonation:input_type -> wackytracky.clientapi.v1.StopImpersonationRequest
-	118, // 72: wackytracky.clientapi.v1.WackyTrackyClientService.ListApiKeys:input_type -> wackytracky.clientapi.v1.ListApiKeysRequest
-	120, // 73: wackytracky.clientapi.v1.WackyTrackyClientService.CreateApiKey:input_type -> wackytracky.clientapi.v1.CreateApiKeyRequest
-	122, // 74: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteApiKey:input_type -> wackytracky.clientapi.v1.DeleteApiKeyRequest
-	1,   // 75: wackytracky.clientapi.v1.WackyTrackyClientService.GetLists:input_type -> wackytracky.clientapi.v1.GetListsRequest
-	36,  // 76: wackytracky.clientapi.v1.WackyTrackyClientService.ListTasks:input_type -> wackytracky.clientapi.v1.ListTasksRequest
-	39,  // 77: wackytracky.clientapi.v1.WackyTrackyClientService.SearchTasks:input_type -> wackytracky.clientapi.v1.SearchTasksRequest
-	5,   // 78: wackytracky.clientapi.v1.WackyTrackyClientService.CreateTask:input_type -> wackytracky.clientapi.v1.CreateTaskRequest
-	7,   // 79: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateTask:input_type -> wackytracky.clientapi.v1.UpdateTaskRequest
-	9,   // 80: wackytracky.clientapi.v1.WackyTrackyClientService.DoneTask:input_type -> wackytracky.clientapi.v1.DoneTaskRequest
-	11,  // 81: wackytracky.clientapi.v1.WackyTrackyClientService.MoveTask:input_type -> wackytracky.clientapi.v1.MoveTaskRequest
-	13,  // 82: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteTask:input_type -> wackytracky.clientapi.v1.DeleteTaskRequest
-	15,  // 83: wackytracky.clientapi.v1.WackyTrackyClientService.ListCompletedTasks:input_type -> wackytracky.clientapi.v1.ListCompletedTasksRequest
-	3,   // 84: wackytracky.clientapi.v1.WackyTrackyClientService.CreateList:input_type -> wackytracky.clientapi.v1.CreateListRequest
-	31,  // 85: wackytracky.clientapi.v1.WackyTrackyClientService.Tag:input_type -> wackytracky.clientapi.v1.TagRequest
-	41,  // 86: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateList:input_type -> wackytracky.clientapi.v1.UpdateListRequest
-	43,  // 87: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteList:input_type -> wackytracky.clientapi.v1.DeleteListRequest
-	33,  // 88: wackytracky.clientapi.v1.WackyTrackyClientService.GetTags:input_type -> wackytracky.clientapi.v1.GetTagsRequest
-	49,  // 89: wackytracky.clientapi.v1.WackyTrackyClientService.RepoStatus:input_type -> wackytracky.clientapi.v1.RepoStatusRequest
-	51,  // 90: wackytracky.clientapi.v1.WackyTrackyClientService.RepoSync:input_type -> wackytracky.clientapi.v1.RepoSyncRequest
-	54,  // 91: wackytracky.clientapi.v1.WackyTrackyClientService.GetSavedSearches:input_type -> wackytracky.clientapi.v1.GetSavedSearchesRequest
-	56,  // 92: wackytracky.clientapi.v1.WackyTrackyClientService.SetSavedSearches:input_type -> wackytracky.clientapi.v1.SetSavedSearchesRequest
-	17,  // 93: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskMetadata:input_type -> wackytracky.clientapi.v1.GetTaskMetadataRequest
-	19,  // 94: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskMetadata:input_type -> wackytracky.clientapi.v1.SetTaskMetadataRequest
-	22,  // 95: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskPropertyProperties:input_type -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesRequest
-	24,  // 96: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskPropertyProperty:input_type -> wackytracky.clientapi.v1.SetTaskPropertyPropertyRequest
-	26,  // 97: wackytracky.clientapi.v1.WackyTrackyClientService.RuleStatus:input_type -> wackytracky.clientapi.v1.RuleStatusRequest
-	28,  // 98: wackytracky.clientapi.v1.WackyTrackyClientService.RuleTest:input_type -> wackytracky.clientapi.v1.RuleTestRequest
-	48,  // 99: wackytracky.clientapi.v1.WackyTrackyClientService.Version:output_type -> wackytracky.clientapi.v1.VersionResponse
-	46,  // 100: wackytracky.clientapi.v1.WackyTrackyClientService.Init:output_type -> wackytracky.clientapi.v1.InitResponse
-	60,  // 101: wackytracky.clientapi.v1.WackyTrackyClientService.GetStatus:output_type -> wackytracky.clientapi.v1.GetStatusResponse
-	62,  // 102: wackytracky.clientapi.v1.WackyTrackyClientService.LoginWithUsernameAndPassword:output_type -> wackytracky.clientapi.v1.LoginWithUsernameAndPasswordResponse
-	64,  // 103: wackytracky.clientapi.v1.WackyTrackyClientService.Logout:output_type -> wackytracky.clientapi.v1.LogoutResponse
-	66,  // 104: wackytracky.clientapi.v1.WackyTrackyClientService.ChangePassword:output_type -> wackytracky.clientapi.v1.ChangePasswordResponse
-	69,  // 105: wackytracky.clientapi.v1.WackyTrackyClientService.GetUsers:output_type -> wackytracky.clientapi.v1.GetUsersResponse
-	71,  // 106: wackytracky.clientapi.v1.WackyTrackyClientService.GetUser:output_type -> wackytracky.clientapi.v1.GetUserResponse
-	73,  // 107: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUser:output_type -> wackytracky.clientapi.v1.CreateUserResponse
-	75,  // 108: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUser:output_type -> wackytracky.clientapi.v1.DeleteUserResponse
-	77,  // 109: wackytracky.clientapi.v1.WackyTrackyClientService.ResetUserPassword:output_type -> wackytracky.clientapi.v1.ResetUserPasswordResponse
-	81,  // 110: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacPermissions:output_type -> wackytracky.clientapi.v1.ListRbacPermissionsResponse
-	83,  // 111: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacRoles:output_type -> wackytracky.clientapi.v1.ListRbacRolesResponse
-	85,  // 112: wackytracky.clientapi.v1.WackyTrackyClientService.CreateRbacRole:output_type -> wackytracky.clientapi.v1.CreateRbacRoleResponse
-	79,  // 113: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateRbacRole:output_type -> wackytracky.clientapi.v1.RbacRole
-	88,  // 114: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteRbacRole:output_type -> wackytracky.clientapi.v1.DeleteRbacRoleResponse
-	90,  // 115: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserRbacRoles:output_type -> wackytracky.clientapi.v1.GetUserRbacRolesResponse
-	92,  // 116: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupRbacRoles:output_type -> wackytracky.clientapi.v1.GetUserGroupRbacRolesResponse
-	94,  // 117: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupRbacRoles:output_type -> wackytracky.clientapi.v1.SetUserGroupRbacRolesResponse
-	96,  // 118: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleUsers:output_type -> wackytracky.clientapi.v1.GetRbacRoleUsersResponse
-	98,  // 119: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleGroups:output_type -> wackytracky.clientapi.v1.GetRbacRoleGroupsResponse
-	101, // 120: wackytracky.clientapi.v1.WackyTrackyClientService.GetMyPermissionsAudit:output_type -> wackytracky.clientapi.v1.GetMyPermissionsAuditResponse
-	104, // 121: wackytracky.clientapi.v1.WackyTrackyClientService.ListUserGroups:output_type -> wackytracky.clientapi.v1.ListUserGroupsResponse
-	106, // 122: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUserGroup:output_type -> wackytracky.clientapi.v1.CreateUserGroupResponse
-	108, // 123: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUserGroup:output_type -> wackytracky.clientapi.v1.DeleteUserGroupResponse
-	110, // 124: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupMembers:output_type -> wackytracky.clientapi.v1.GetUserGroupMembersResponse
-	112, // 125: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupMembers:output_type -> wackytracky.clientapi.v1.SetUserGroupMembersResponse
-	114, // 126: wackytracky.clientapi.v1.WackyTrackyClientService.ImpersonateUser:output_type -> wackytracky.clientapi.v1.ImpersonateUserResponse
-	116, // 127: wackytracky.clientapi.v1.WackyTrackyClientService.StopImpersonation:output_type -> wackytracky.clientapi.v1.StopImpersonationResponse
-	119, // 128: wackytracky.clientapi.v1.WackyTrackyClientService.ListApiKeys:output_type -> wackytracky.clientapi.v1.ListApiKeysResponse
-	121, // 129: wackytracky.clientapi.v1.WackyTrackyClientService.CreateApiKey:output_type -> wackytracky.clientapi.v1.CreateApiKeyResponse
-	123, // 130: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteApiKey:output_type -> wackytracky.clientapi.v1.DeleteApiKeyResponse
-	2,   // 131: wackytracky.clientapi.v1.WackyTrackyClientService.GetLists:output_type -> wackytracky.clientapi.v1.GetListsResponse
-	38,  // 132: wackytracky.clientapi.v1.WackyTrackyClientService.ListTasks:output_type -> wackytracky.clientapi.v1.ListTasksResponse
-	40,  // 133: wackytracky.clientapi.v1.WackyTrackyClientService.SearchTasks:output_type -> wackytracky.clientapi.v1.SearchTasksResponse
-	6,   // 134: wackytracky.clientapi.v1.WackyTrackyClientService.CreateTask:output_type -> wackytracky.clientapi.v1.CreateTaskResponse
-	8,   // 135: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateTask:output_type -> wackytracky.clientapi.v1.UpdateTaskResponse
-	10,  // 136: wackytracky.clientapi.v1.WackyTrackyClientService.DoneTask:output_type -> wackytracky.clientapi.v1.DoneTaskResponse
-	12,  // 137: wackytracky.clientapi.v1.WackyTrackyClientService.MoveTask:output_type -> wackytracky.clientapi.v1.MoveTaskResponse
-	14,  // 138: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteTask:output_type -> wackytracky.clientapi.v1.DeleteTaskResponse
-	16,  // 139: wackytracky.clientapi.v1.WackyTrackyClientService.ListCompletedTasks:output_type -> wackytracky.clientapi.v1.ListCompletedTasksResponse
-	4,   // 140: wackytracky.clientapi.v1.WackyTrackyClientService.CreateList:output_type -> wackytracky.clientapi.v1.CreateListResponse
-	32,  // 141: wackytracky.clientapi.v1.WackyTrackyClientService.Tag:output_type -> wackytracky.clientapi.v1.TagResponse
-	42,  // 142: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateList:output_type -> wackytracky.clientapi.v1.UpdateListResponse
-	44,  // 143: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteList:output_type -> wackytracky.clientapi.v1.DeleteListResponse
-	34,  // 144: wackytracky.clientapi.v1.WackyTrackyClientService.GetTags:output_type -> wackytracky.clientapi.v1.GetTagsResponse
-	50,  // 145: wackytracky.clientapi.v1.WackyTrackyClientService.RepoStatus:output_type -> wackytracky.clientapi.v1.RepoStatusResponse
-	52,  // 146: wackytracky.clientapi.v1.WackyTrackyClientService.RepoSync:output_type -> wackytracky.clientapi.v1.RepoSyncResponse
-	55,  // 147: wackytracky.clientapi.v1.WackyTrackyClientService.GetSavedSearches:output_type -> wackytracky.clientapi.v1.GetSavedSearchesResponse
-	57,  // 148: wackytracky.clientapi.v1.WackyTrackyClientService.SetSavedSearches:output_type -> wackytracky.clientapi.v1.SetSavedSearchesResponse
-	18,  // 149: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskMetadata:output_type -> wackytracky.clientapi.v1.GetTaskMetadataResponse
-	20,  // 150: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskMetadata:output_type -> wackytracky.clientapi.v1.SetTaskMetadataResponse
-	23,  // 151: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskPropertyProperties:output_type -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse
-	25,  // 152: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskPropertyProperty:output_type -> wackytracky.clientapi.v1.SetTaskPropertyPropertyResponse
-	27,  // 153: wackytracky.clientapi.v1.WackyTrackyClientService.RuleStatus:output_type -> wackytracky.clientapi.v1.RuleStatusResponse
-	29,  // 154: wackytracky.clientapi.v1.WackyTrackyClientService.RuleTest:output_type -> wackytracky.clientapi.v1.RuleTestResponse
-	99,  // [99:155] is the sub-list for method output_type
-	43,  // [43:99] is the sub-list for method input_type
-	43,  // [43:43] is the sub-list for extension type_name
-	43,  // [43:43] is the sub-list for extension extendee
-	0,   // [0:43] is the sub-list for field type_name
+	58,  // 18: wackytracky.clientapi.v1.SaveUserPreferencesResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	106, // 19: wackytracky.clientapi.v1.UserAccount.user_groups:type_name -> wackytracky.clientapi.v1.UserGroup
+	71,  // 20: wackytracky.clientapi.v1.GetUsersResponse.users:type_name -> wackytracky.clientapi.v1.UserAccount
+	71,  // 21: wackytracky.clientapi.v1.GetUserResponse.user:type_name -> wackytracky.clientapi.v1.UserAccount
+	106, // 22: wackytracky.clientapi.v1.GetUserResponse.user_groups:type_name -> wackytracky.clientapi.v1.UserGroup
+	58,  // 23: wackytracky.clientapi.v1.CreateUserResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	71,  // 24: wackytracky.clientapi.v1.CreateUserResponse.user:type_name -> wackytracky.clientapi.v1.UserAccount
+	58,  // 25: wackytracky.clientapi.v1.DeleteUserResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	58,  // 26: wackytracky.clientapi.v1.ResetUserPasswordResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	82,  // 27: wackytracky.clientapi.v1.ListRbacPermissionsResponse.permissions:type_name -> wackytracky.clientapi.v1.RbacPermission
+	83,  // 28: wackytracky.clientapi.v1.ListRbacRolesResponse.roles:type_name -> wackytracky.clientapi.v1.RbacRole
+	83,  // 29: wackytracky.clientapi.v1.CreateRbacRoleResponse.role:type_name -> wackytracky.clientapi.v1.RbacRole
+	83,  // 30: wackytracky.clientapi.v1.GetUserRbacRolesResponse.roles:type_name -> wackytracky.clientapi.v1.RbacRole
+	58,  // 31: wackytracky.clientapi.v1.SetUserGroupRbacRolesResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	103, // 32: wackytracky.clientapi.v1.GetMyPermissionsAuditResponse.permissions:type_name -> wackytracky.clientapi.v1.MyPermissionAuditRow
+	106, // 33: wackytracky.clientapi.v1.ListUserGroupsResponse.groups:type_name -> wackytracky.clientapi.v1.UserGroup
+	106, // 34: wackytracky.clientapi.v1.CreateUserGroupResponse.group:type_name -> wackytracky.clientapi.v1.UserGroup
+	71,  // 35: wackytracky.clientapi.v1.GetUserGroupMembersResponse.members:type_name -> wackytracky.clientapi.v1.UserAccount
+	58,  // 36: wackytracky.clientapi.v1.SetUserGroupMembersResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	58,  // 37: wackytracky.clientapi.v1.ImpersonateUserResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	58,  // 38: wackytracky.clientapi.v1.StopImpersonationResponse.standard_response:type_name -> wackytracky.clientapi.v1.StandardResponse
+	121, // 39: wackytracky.clientapi.v1.ListApiKeysResponse.keys:type_name -> wackytracky.clientapi.v1.ApiKey
+	121, // 40: wackytracky.clientapi.v1.CreateApiKeyResponse.key:type_name -> wackytracky.clientapi.v1.ApiKey
+	21,  // 41: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.TagPropertiesEntry.value:type_name -> wackytracky.clientapi.v1.TaskPropertyProps
+	21,  // 42: wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse.ContextPropertiesEntry.value:type_name -> wackytracky.clientapi.v1.TaskPropertyProps
+	37,  // 43: wackytracky.clientapi.v1.ListTasksResponse.TreeEntry.value:type_name -> wackytracky.clientapi.v1.TaskIdList
+	47,  // 44: wackytracky.clientapi.v1.WackyTrackyClientService.Version:input_type -> wackytracky.clientapi.v1.VersionRequest
+	45,  // 45: wackytracky.clientapi.v1.WackyTrackyClientService.Init:input_type -> wackytracky.clientapi.v1.InitRequest
+	59,  // 46: wackytracky.clientapi.v1.WackyTrackyClientService.GetStatus:input_type -> wackytracky.clientapi.v1.GetStatusRequest
+	61,  // 47: wackytracky.clientapi.v1.WackyTrackyClientService.LoginWithUsernameAndPassword:input_type -> wackytracky.clientapi.v1.LoginWithUsernameAndPasswordRequest
+	63,  // 48: wackytracky.clientapi.v1.WackyTrackyClientService.Logout:input_type -> wackytracky.clientapi.v1.LogoutRequest
+	65,  // 49: wackytracky.clientapi.v1.WackyTrackyClientService.ChangePassword:input_type -> wackytracky.clientapi.v1.ChangePasswordRequest
+	67,  // 50: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserPreferences:input_type -> wackytracky.clientapi.v1.GetUserPreferencesRequest
+	69,  // 51: wackytracky.clientapi.v1.WackyTrackyClientService.SaveUserPreferences:input_type -> wackytracky.clientapi.v1.SaveUserPreferencesRequest
+	72,  // 52: wackytracky.clientapi.v1.WackyTrackyClientService.GetUsers:input_type -> wackytracky.clientapi.v1.GetUsersRequest
+	74,  // 53: wackytracky.clientapi.v1.WackyTrackyClientService.GetUser:input_type -> wackytracky.clientapi.v1.GetUserRequest
+	76,  // 54: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUser:input_type -> wackytracky.clientapi.v1.CreateUserRequest
+	78,  // 55: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUser:input_type -> wackytracky.clientapi.v1.DeleteUserRequest
+	80,  // 56: wackytracky.clientapi.v1.WackyTrackyClientService.ResetUserPassword:input_type -> wackytracky.clientapi.v1.ResetUserPasswordRequest
+	84,  // 57: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacPermissions:input_type -> wackytracky.clientapi.v1.ListRbacPermissionsRequest
+	86,  // 58: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacRoles:input_type -> wackytracky.clientapi.v1.ListRbacRolesRequest
+	88,  // 59: wackytracky.clientapi.v1.WackyTrackyClientService.CreateRbacRole:input_type -> wackytracky.clientapi.v1.CreateRbacRoleRequest
+	90,  // 60: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateRbacRole:input_type -> wackytracky.clientapi.v1.UpdateRbacRoleRequest
+	91,  // 61: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteRbacRole:input_type -> wackytracky.clientapi.v1.DeleteRbacRoleRequest
+	93,  // 62: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserRbacRoles:input_type -> wackytracky.clientapi.v1.GetUserRbacRolesRequest
+	95,  // 63: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupRbacRoles:input_type -> wackytracky.clientapi.v1.GetUserGroupRbacRolesRequest
+	97,  // 64: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupRbacRoles:input_type -> wackytracky.clientapi.v1.SetUserGroupRbacRolesRequest
+	99,  // 65: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleUsers:input_type -> wackytracky.clientapi.v1.GetRbacRoleUsersRequest
+	101, // 66: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleGroups:input_type -> wackytracky.clientapi.v1.GetRbacRoleGroupsRequest
+	104, // 67: wackytracky.clientapi.v1.WackyTrackyClientService.GetMyPermissionsAudit:input_type -> wackytracky.clientapi.v1.GetMyPermissionsAuditRequest
+	107, // 68: wackytracky.clientapi.v1.WackyTrackyClientService.ListUserGroups:input_type -> wackytracky.clientapi.v1.ListUserGroupsRequest
+	109, // 69: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUserGroup:input_type -> wackytracky.clientapi.v1.CreateUserGroupRequest
+	111, // 70: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUserGroup:input_type -> wackytracky.clientapi.v1.DeleteUserGroupRequest
+	113, // 71: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupMembers:input_type -> wackytracky.clientapi.v1.GetUserGroupMembersRequest
+	115, // 72: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupMembers:input_type -> wackytracky.clientapi.v1.SetUserGroupMembersRequest
+	117, // 73: wackytracky.clientapi.v1.WackyTrackyClientService.ImpersonateUser:input_type -> wackytracky.clientapi.v1.ImpersonateUserRequest
+	119, // 74: wackytracky.clientapi.v1.WackyTrackyClientService.StopImpersonation:input_type -> wackytracky.clientapi.v1.StopImpersonationRequest
+	122, // 75: wackytracky.clientapi.v1.WackyTrackyClientService.ListApiKeys:input_type -> wackytracky.clientapi.v1.ListApiKeysRequest
+	124, // 76: wackytracky.clientapi.v1.WackyTrackyClientService.CreateApiKey:input_type -> wackytracky.clientapi.v1.CreateApiKeyRequest
+	126, // 77: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteApiKey:input_type -> wackytracky.clientapi.v1.DeleteApiKeyRequest
+	1,   // 78: wackytracky.clientapi.v1.WackyTrackyClientService.GetLists:input_type -> wackytracky.clientapi.v1.GetListsRequest
+	36,  // 79: wackytracky.clientapi.v1.WackyTrackyClientService.ListTasks:input_type -> wackytracky.clientapi.v1.ListTasksRequest
+	39,  // 80: wackytracky.clientapi.v1.WackyTrackyClientService.SearchTasks:input_type -> wackytracky.clientapi.v1.SearchTasksRequest
+	5,   // 81: wackytracky.clientapi.v1.WackyTrackyClientService.CreateTask:input_type -> wackytracky.clientapi.v1.CreateTaskRequest
+	7,   // 82: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateTask:input_type -> wackytracky.clientapi.v1.UpdateTaskRequest
+	9,   // 83: wackytracky.clientapi.v1.WackyTrackyClientService.DoneTask:input_type -> wackytracky.clientapi.v1.DoneTaskRequest
+	11,  // 84: wackytracky.clientapi.v1.WackyTrackyClientService.MoveTask:input_type -> wackytracky.clientapi.v1.MoveTaskRequest
+	13,  // 85: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteTask:input_type -> wackytracky.clientapi.v1.DeleteTaskRequest
+	15,  // 86: wackytracky.clientapi.v1.WackyTrackyClientService.ListCompletedTasks:input_type -> wackytracky.clientapi.v1.ListCompletedTasksRequest
+	3,   // 87: wackytracky.clientapi.v1.WackyTrackyClientService.CreateList:input_type -> wackytracky.clientapi.v1.CreateListRequest
+	31,  // 88: wackytracky.clientapi.v1.WackyTrackyClientService.Tag:input_type -> wackytracky.clientapi.v1.TagRequest
+	41,  // 89: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateList:input_type -> wackytracky.clientapi.v1.UpdateListRequest
+	43,  // 90: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteList:input_type -> wackytracky.clientapi.v1.DeleteListRequest
+	33,  // 91: wackytracky.clientapi.v1.WackyTrackyClientService.GetTags:input_type -> wackytracky.clientapi.v1.GetTagsRequest
+	49,  // 92: wackytracky.clientapi.v1.WackyTrackyClientService.RepoStatus:input_type -> wackytracky.clientapi.v1.RepoStatusRequest
+	51,  // 93: wackytracky.clientapi.v1.WackyTrackyClientService.RepoSync:input_type -> wackytracky.clientapi.v1.RepoSyncRequest
+	54,  // 94: wackytracky.clientapi.v1.WackyTrackyClientService.GetSavedSearches:input_type -> wackytracky.clientapi.v1.GetSavedSearchesRequest
+	56,  // 95: wackytracky.clientapi.v1.WackyTrackyClientService.SetSavedSearches:input_type -> wackytracky.clientapi.v1.SetSavedSearchesRequest
+	17,  // 96: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskMetadata:input_type -> wackytracky.clientapi.v1.GetTaskMetadataRequest
+	19,  // 97: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskMetadata:input_type -> wackytracky.clientapi.v1.SetTaskMetadataRequest
+	22,  // 98: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskPropertyProperties:input_type -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesRequest
+	24,  // 99: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskPropertyProperty:input_type -> wackytracky.clientapi.v1.SetTaskPropertyPropertyRequest
+	26,  // 100: wackytracky.clientapi.v1.WackyTrackyClientService.RuleStatus:input_type -> wackytracky.clientapi.v1.RuleStatusRequest
+	28,  // 101: wackytracky.clientapi.v1.WackyTrackyClientService.RuleTest:input_type -> wackytracky.clientapi.v1.RuleTestRequest
+	48,  // 102: wackytracky.clientapi.v1.WackyTrackyClientService.Version:output_type -> wackytracky.clientapi.v1.VersionResponse
+	46,  // 103: wackytracky.clientapi.v1.WackyTrackyClientService.Init:output_type -> wackytracky.clientapi.v1.InitResponse
+	60,  // 104: wackytracky.clientapi.v1.WackyTrackyClientService.GetStatus:output_type -> wackytracky.clientapi.v1.GetStatusResponse
+	62,  // 105: wackytracky.clientapi.v1.WackyTrackyClientService.LoginWithUsernameAndPassword:output_type -> wackytracky.clientapi.v1.LoginWithUsernameAndPasswordResponse
+	64,  // 106: wackytracky.clientapi.v1.WackyTrackyClientService.Logout:output_type -> wackytracky.clientapi.v1.LogoutResponse
+	66,  // 107: wackytracky.clientapi.v1.WackyTrackyClientService.ChangePassword:output_type -> wackytracky.clientapi.v1.ChangePasswordResponse
+	68,  // 108: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserPreferences:output_type -> wackytracky.clientapi.v1.GetUserPreferencesResponse
+	70,  // 109: wackytracky.clientapi.v1.WackyTrackyClientService.SaveUserPreferences:output_type -> wackytracky.clientapi.v1.SaveUserPreferencesResponse
+	73,  // 110: wackytracky.clientapi.v1.WackyTrackyClientService.GetUsers:output_type -> wackytracky.clientapi.v1.GetUsersResponse
+	75,  // 111: wackytracky.clientapi.v1.WackyTrackyClientService.GetUser:output_type -> wackytracky.clientapi.v1.GetUserResponse
+	77,  // 112: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUser:output_type -> wackytracky.clientapi.v1.CreateUserResponse
+	79,  // 113: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUser:output_type -> wackytracky.clientapi.v1.DeleteUserResponse
+	81,  // 114: wackytracky.clientapi.v1.WackyTrackyClientService.ResetUserPassword:output_type -> wackytracky.clientapi.v1.ResetUserPasswordResponse
+	85,  // 115: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacPermissions:output_type -> wackytracky.clientapi.v1.ListRbacPermissionsResponse
+	87,  // 116: wackytracky.clientapi.v1.WackyTrackyClientService.ListRbacRoles:output_type -> wackytracky.clientapi.v1.ListRbacRolesResponse
+	89,  // 117: wackytracky.clientapi.v1.WackyTrackyClientService.CreateRbacRole:output_type -> wackytracky.clientapi.v1.CreateRbacRoleResponse
+	83,  // 118: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateRbacRole:output_type -> wackytracky.clientapi.v1.RbacRole
+	92,  // 119: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteRbacRole:output_type -> wackytracky.clientapi.v1.DeleteRbacRoleResponse
+	94,  // 120: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserRbacRoles:output_type -> wackytracky.clientapi.v1.GetUserRbacRolesResponse
+	96,  // 121: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupRbacRoles:output_type -> wackytracky.clientapi.v1.GetUserGroupRbacRolesResponse
+	98,  // 122: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupRbacRoles:output_type -> wackytracky.clientapi.v1.SetUserGroupRbacRolesResponse
+	100, // 123: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleUsers:output_type -> wackytracky.clientapi.v1.GetRbacRoleUsersResponse
+	102, // 124: wackytracky.clientapi.v1.WackyTrackyClientService.GetRbacRoleGroups:output_type -> wackytracky.clientapi.v1.GetRbacRoleGroupsResponse
+	105, // 125: wackytracky.clientapi.v1.WackyTrackyClientService.GetMyPermissionsAudit:output_type -> wackytracky.clientapi.v1.GetMyPermissionsAuditResponse
+	108, // 126: wackytracky.clientapi.v1.WackyTrackyClientService.ListUserGroups:output_type -> wackytracky.clientapi.v1.ListUserGroupsResponse
+	110, // 127: wackytracky.clientapi.v1.WackyTrackyClientService.CreateUserGroup:output_type -> wackytracky.clientapi.v1.CreateUserGroupResponse
+	112, // 128: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteUserGroup:output_type -> wackytracky.clientapi.v1.DeleteUserGroupResponse
+	114, // 129: wackytracky.clientapi.v1.WackyTrackyClientService.GetUserGroupMembers:output_type -> wackytracky.clientapi.v1.GetUserGroupMembersResponse
+	116, // 130: wackytracky.clientapi.v1.WackyTrackyClientService.SetUserGroupMembers:output_type -> wackytracky.clientapi.v1.SetUserGroupMembersResponse
+	118, // 131: wackytracky.clientapi.v1.WackyTrackyClientService.ImpersonateUser:output_type -> wackytracky.clientapi.v1.ImpersonateUserResponse
+	120, // 132: wackytracky.clientapi.v1.WackyTrackyClientService.StopImpersonation:output_type -> wackytracky.clientapi.v1.StopImpersonationResponse
+	123, // 133: wackytracky.clientapi.v1.WackyTrackyClientService.ListApiKeys:output_type -> wackytracky.clientapi.v1.ListApiKeysResponse
+	125, // 134: wackytracky.clientapi.v1.WackyTrackyClientService.CreateApiKey:output_type -> wackytracky.clientapi.v1.CreateApiKeyResponse
+	127, // 135: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteApiKey:output_type -> wackytracky.clientapi.v1.DeleteApiKeyResponse
+	2,   // 136: wackytracky.clientapi.v1.WackyTrackyClientService.GetLists:output_type -> wackytracky.clientapi.v1.GetListsResponse
+	38,  // 137: wackytracky.clientapi.v1.WackyTrackyClientService.ListTasks:output_type -> wackytracky.clientapi.v1.ListTasksResponse
+	40,  // 138: wackytracky.clientapi.v1.WackyTrackyClientService.SearchTasks:output_type -> wackytracky.clientapi.v1.SearchTasksResponse
+	6,   // 139: wackytracky.clientapi.v1.WackyTrackyClientService.CreateTask:output_type -> wackytracky.clientapi.v1.CreateTaskResponse
+	8,   // 140: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateTask:output_type -> wackytracky.clientapi.v1.UpdateTaskResponse
+	10,  // 141: wackytracky.clientapi.v1.WackyTrackyClientService.DoneTask:output_type -> wackytracky.clientapi.v1.DoneTaskResponse
+	12,  // 142: wackytracky.clientapi.v1.WackyTrackyClientService.MoveTask:output_type -> wackytracky.clientapi.v1.MoveTaskResponse
+	14,  // 143: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteTask:output_type -> wackytracky.clientapi.v1.DeleteTaskResponse
+	16,  // 144: wackytracky.clientapi.v1.WackyTrackyClientService.ListCompletedTasks:output_type -> wackytracky.clientapi.v1.ListCompletedTasksResponse
+	4,   // 145: wackytracky.clientapi.v1.WackyTrackyClientService.CreateList:output_type -> wackytracky.clientapi.v1.CreateListResponse
+	32,  // 146: wackytracky.clientapi.v1.WackyTrackyClientService.Tag:output_type -> wackytracky.clientapi.v1.TagResponse
+	42,  // 147: wackytracky.clientapi.v1.WackyTrackyClientService.UpdateList:output_type -> wackytracky.clientapi.v1.UpdateListResponse
+	44,  // 148: wackytracky.clientapi.v1.WackyTrackyClientService.DeleteList:output_type -> wackytracky.clientapi.v1.DeleteListResponse
+	34,  // 149: wackytracky.clientapi.v1.WackyTrackyClientService.GetTags:output_type -> wackytracky.clientapi.v1.GetTagsResponse
+	50,  // 150: wackytracky.clientapi.v1.WackyTrackyClientService.RepoStatus:output_type -> wackytracky.clientapi.v1.RepoStatusResponse
+	52,  // 151: wackytracky.clientapi.v1.WackyTrackyClientService.RepoSync:output_type -> wackytracky.clientapi.v1.RepoSyncResponse
+	55,  // 152: wackytracky.clientapi.v1.WackyTrackyClientService.GetSavedSearches:output_type -> wackytracky.clientapi.v1.GetSavedSearchesResponse
+	57,  // 153: wackytracky.clientapi.v1.WackyTrackyClientService.SetSavedSearches:output_type -> wackytracky.clientapi.v1.SetSavedSearchesResponse
+	18,  // 154: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskMetadata:output_type -> wackytracky.clientapi.v1.GetTaskMetadataResponse
+	20,  // 155: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskMetadata:output_type -> wackytracky.clientapi.v1.SetTaskMetadataResponse
+	23,  // 156: wackytracky.clientapi.v1.WackyTrackyClientService.GetTaskPropertyProperties:output_type -> wackytracky.clientapi.v1.GetTaskPropertyPropertiesResponse
+	25,  // 157: wackytracky.clientapi.v1.WackyTrackyClientService.SetTaskPropertyProperty:output_type -> wackytracky.clientapi.v1.SetTaskPropertyPropertyResponse
+	27,  // 158: wackytracky.clientapi.v1.WackyTrackyClientService.RuleStatus:output_type -> wackytracky.clientapi.v1.RuleStatusResponse
+	29,  // 159: wackytracky.clientapi.v1.WackyTrackyClientService.RuleTest:output_type -> wackytracky.clientapi.v1.RuleTestResponse
+	102, // [102:160] is the sub-list for method output_type
+	44,  // [44:102] is the sub-list for method input_type
+	44,  // [44:44] is the sub-list for extension type_name
+	44,  // [44:44] is the sub-list for extension extendee
+	0,   // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_wacky_tracky_clientapi_v1_wt_proto_init() }
@@ -6778,7 +6988,7 @@ func file_wacky_tracky_clientapi_v1_wt_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_wacky_tracky_clientapi_v1_wt_proto_rawDesc), len(file_wacky_tracky_clientapi_v1_wt_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   129,
+			NumMessages:   133,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

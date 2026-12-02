@@ -260,17 +260,17 @@ func TestClientAPI_DoneTaskSucceedsForExistingTask(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func createTestTask(t *testing.T, api *wackyTrackyClientService, content, parentTaskID string) string {
+func createTestTask(t *testing.T, api *wackyTrackyClientService, content string) string {
 	t.Helper()
-	resp, err := api.CreateTask(context.Background(), connect.NewRequest(&pb.CreateTaskRequest{Content: content, ParentListId: "inbox", ParentTaskId: parentTaskID}))
+	resp, err := api.CreateTask(context.Background(), connect.NewRequest(&pb.CreateTaskRequest{Content: content, ParentListId: "inbox"}))
 	require.NoError(t, err)
 	return resp.Msg.Task.Id
 }
 
 func TestClientAPI_MoveTaskToParentTask(t *testing.T) {
 	api := newTodoTxtClientAPI(t)
-	parentID := createTestTask(t, api, "parent", "")
-	taskID := createTestTask(t, api, "task", "")
+	parentID := createTestTask(t, api, "parent")
+	taskID := createTestTask(t, api, "task")
 
 	resp, err := api.MoveTask(context.Background(), connect.NewRequest(&pb.MoveTaskRequest{TaskId: taskID, TargetParentTaskId: parentID}))
 	require.NoError(t, err)
@@ -281,7 +281,7 @@ func TestClientAPI_MoveTaskToParentTask(t *testing.T) {
 func TestClientAPI_MoveTaskTargetValidation(t *testing.T) {
 	api := newTodoTxtClientAPI(t)
 	ctx := context.Background()
-	taskID := createTestTask(t, api, "task", "")
+	taskID := createTestTask(t, api, "task")
 
 	_, err := api.MoveTask(ctx, connect.NewRequest(&pb.MoveTaskRequest{TaskId: taskID, TargetListId: "inbox", TargetParentTaskId: taskID}))
 	assert.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err), "both targets")
@@ -296,7 +296,7 @@ func TestClientAPI_MoveTaskTargetValidation(t *testing.T) {
 func TestClientAPI_DeleteTask(t *testing.T) {
 	api := newTodoTxtClientAPI(t)
 	ctx := context.Background()
-	taskID := createTestTask(t, api, "delete me", "")
+	taskID := createTestTask(t, api, "delete me")
 
 	_, err := api.DeleteTask(ctx, connect.NewRequest(&pb.DeleteTaskRequest{Id: taskID}))
 	require.NoError(t, err)
@@ -312,19 +312,19 @@ func TestClientAPI_DeleteTask(t *testing.T) {
 func TestClientAPI_ListCompletedTasks(t *testing.T) {
 	api := newTodoTxtClientAPI(t)
 	ctx := context.Background()
-	doneID := createTestTask(t, api, "finished", "")
-	createTestTask(t, api, "still open", "")
+	doneID := createTestTask(t, api, "finished")
+	createTestTask(t, api, "still open")
 	_, err := api.DoneTask(ctx, connect.NewRequest(&pb.DoneTaskRequest{Id: doneID}))
 	require.NoError(t, err)
 	today := time.Now().UTC().Format(time.DateOnly)
 
 	for _, since := range []string{"", today, today + "T00:00:00Z"} {
-		resp, err := api.ListCompletedTasks(ctx, connect.NewRequest(&pb.ListCompletedTasksRequest{Since: since}))
-		require.NoError(t, err, "since %q", since)
-		require.Len(t, resp.Msg.Tasks, 1, "since %q", since)
-		assert.Equal(t, doneID, resp.Msg.Tasks[0].Id)
-		assert.True(t, resp.Msg.Tasks[0].Completed)
-		assert.Equal(t, today, resp.Msg.Tasks[0].CompletedAt)
+		got, listErr := api.ListCompletedTasks(ctx, connect.NewRequest(&pb.ListCompletedTasksRequest{Since: since}))
+		require.NoError(t, listErr, "since %q", since)
+		require.Len(t, got.Msg.Tasks, 1, "since %q", since)
+		assert.Equal(t, doneID, got.Msg.Tasks[0].Id)
+		assert.True(t, got.Msg.Tasks[0].Completed)
+		assert.Equal(t, today, got.Msg.Tasks[0].CompletedAt)
 	}
 
 	resp, err := api.ListCompletedTasks(ctx, connect.NewRequest(&pb.ListCompletedTasksRequest{Since: "2999-01-01"}))
@@ -340,7 +340,7 @@ func TestClientAPI_ListCompletedTasks(t *testing.T) {
 func TestClientAPI_TasksIncludeNotes(t *testing.T) {
 	api := newTodoTxtClientAPI(t)
 	ctx := context.Background()
-	taskID := createTestTask(t, api, "with notes", "")
+	taskID := createTestTask(t, api, "with notes")
 	_, err := api.SetTaskMetadata(ctx, connect.NewRequest(&pb.SetTaskMetadataRequest{TaskId: taskID, Field: "notes", Value: "remember this"}))
 	require.NoError(t, err)
 

@@ -76,7 +76,7 @@
 	const loadError = ref(null);
 	const showCreateDialog = ref(false);
 	const navRef = ref(null);
-	const refreshTrigger = inject('refreshTrigger', null);
+	const listsChangedTrigger = inject('listsChangedTrigger', null);
 	const showToast = inject('showToast', () => {});
 	const isOnline = inject('isOnline', ref(true));
 
@@ -126,7 +126,7 @@
 
 	function onListCreated() {
 		loadLists();
-		if (refreshTrigger) refreshTrigger.value++;
+		if (listsChangedTrigger) listsChangedTrigger.value++;
 	}
 
 	watch(isOnline, loadLists);

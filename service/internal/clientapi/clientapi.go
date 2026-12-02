@@ -93,6 +93,29 @@ func (api *wackyTrackyClientService) getChildTasks(parentId string, parentType s
 }
 
 func (api *wackyTrackyClientService) buildTaskTree(parentId string, parentType string) ([]*pb.Task, map[string]*pb.TaskIdList, error) {
+	if getter, ok := api.dbconn.(dbmdl.TaskTreeGetter); ok {
+		return buildTaskTreeFromGetter(getter, parentId, parentType)
+	}
+	return api.buildTaskTreeRecursive(parentId, parentType)
+}
+
+func buildTaskTreeFromGetter(getter dbmdl.TaskTreeGetter, parentId string, parentType string) ([]*pb.Task, map[string]*pb.TaskIdList, error) {
+	items, ids, err := getter.GetTaskTree(parentId, parentType)
+	if err != nil {
+		return nil, nil, err
+	}
+	tasks := make([]*pb.Task, 0, len(items))
+	for i := range items {
+		tasks = append(tasks, dbTaskToPb(&items[i]))
+	}
+	tree := make(map[string]*pb.TaskIdList, len(ids))
+	for k, v := range ids {
+		tree[k] = &pb.TaskIdList{Ids: v}
+	}
+	return tasks, tree, nil
+}
+
+func (api *wackyTrackyClientService) buildTaskTreeRecursive(parentId string, parentType string) ([]*pb.Task, map[string]*pb.TaskIdList, error) {
 	items, err := api.getChildTasks(parentId, parentType)
 	if err != nil {
 		return nil, nil, err
@@ -117,7 +140,7 @@ func (api *wackyTrackyClientService) buildTaskTree(parentId string, parentType s
 }
 
 func (api *wackyTrackyClientService) appendSubtrees(tasks []*pb.Task, tree map[string]*pb.TaskIdList, taskId string) ([]*pb.Task, map[string]*pb.TaskIdList, error) {
-	subTasks, subTree, err := api.buildTaskTree(taskId, "task")
+	subTasks, subTree, err := api.buildTaskTreeRecursive(taskId, "task")
 	if err != nil {
 		return nil, nil, err
 	}

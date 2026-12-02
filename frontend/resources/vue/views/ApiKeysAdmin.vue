@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
 import Table from 'picocrank/vue/components/Table.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import RadioGroup from 'picocrank/vue/components/RadioGroup.vue'
@@ -19,8 +20,14 @@ const readOnly = ref(false)
 const newSecret = ref('')
 const createError = ref('')
 const creating = ref(false)
-const createDialog = ref(null)
+const createDialogOpen = ref(false)
 const confirmDelete = ref(null)
+const confirmDeleteOpen = computed({
+	get: () => confirmDelete.value !== null,
+	set: (open) => {
+		if (!open) confirmDelete.value = null
+	},
+})
 
 const booleanOptions = [
 	{ label: 'Read-only', value: true },
@@ -60,12 +67,12 @@ function openCreateDialog() {
 	readOnly.value = false
 	createError.value = ''
 	newSecret.value = ''
-	createDialog.value?.showModal()
+	createDialogOpen.value = true
 	nextTick(() => document.getElementById('api-key-name')?.focus())
 }
 
 function closeCreateDialog() {
-	createDialog.value?.close()
+	createDialogOpen.value = false
 }
 
 async function createKey() {
@@ -103,10 +110,9 @@ onMounted(load)
 </script>
 
 <template>
-	<dialog ref="createDialog" class="dialog">
-		<h2>Create API key</h2>
+	<Dialog v-model:open="createDialogOpen" title="Create API key" size="small">
 		<p>Bearer tokens for automation and MCP. Copy the secret when shown — it will not appear again.</p>
-		<FormLayout @submit.prevent="createKey">
+		<FormLayout id="create-api-key-form" @submit.prevent="createKey">
 			<FormField label="Key name" for="api-key-name">
 				<input id="api-key-name" v-model="name" type="text" placeholder="API key" :disabled="creating" />
 			</FormField>
@@ -117,34 +123,24 @@ onMounted(load)
 			<p v-if="newSecret" class="inline-notification note">
 				Copy this secret now: <code>{{ newSecret }}</code>
 			</p>
-			<template #actions>
-				<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">
-					{{ newSecret ? 'Close' : 'Cancel' }}
-				</button>
-				<button v-if="!newSecret" type="submit" class="good" :disabled="creating">
-					{{ creating ? 'Creating…' : 'Create key' }}
-				</button>
-			</template>
 		</FormLayout>
-	</dialog>
+		<template #actions>
+			<button type="button" class="neutral" :disabled="creating" @click="closeCreateDialog">
+				{{ newSecret ? 'Close' : 'Cancel' }}
+			</button>
+			<button v-if="!newSecret" type="submit" form="create-api-key-form" class="good" :disabled="creating">
+				{{ creating ? 'Creating…' : 'Create key' }}
+			</button>
+		</template>
+	</Dialog>
 
-	<div
-		v-if="confirmDelete"
-		class="confirm-overlay"
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="confirm-delete-key-title"
-		@click.self="confirmDelete = null"
-	>
-		<div class="confirm-dialog">
-			<h2 id="confirm-delete-key-title">Delete API key</h2>
-			<p>Delete API key "{{ confirmDelete.name }}"?</p>
-			<div class="confirm-actions">
-				<button type="button" class="neutral" @click="confirmDelete = null">Cancel</button>
-				<button type="button" class="bad" @click="removeKey">Delete</button>
-			</div>
-		</div>
-	</div>
+	<Dialog v-model:open="confirmDeleteOpen" title="Delete API key" size="small">
+		<p>Delete API key "{{ confirmDelete?.name }}"?</p>
+		<template #actions>
+			<button type="button" class="neutral" @click="confirmDelete = null">Cancel</button>
+			<button type="button" class="bad" @click="removeKey">Delete</button>
+		</template>
+	</Dialog>
 
 	<Section
 		subtitle="Bearer tokens for automation and MCP."
@@ -240,30 +236,5 @@ onMounted(load)
 
 .actions-cell {
 	text-align: right;
-}
-
-.confirm-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 1000;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: rgba(0, 0, 0, 0.35);
-}
-
-.confirm-dialog {
-	background: var(--femtocrank-bg, #fff);
-	padding: 1.25rem;
-	border-radius: 0.35rem;
-	max-width: 24rem;
-	width: 90%;
-}
-
-.confirm-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.5rem;
-	margin-top: 1rem;
 }
 </style>

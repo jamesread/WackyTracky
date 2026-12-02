@@ -82,6 +82,7 @@ func (api *wackyTrackyClientService) populateLoggedInStatus(ctx context.Context,
 	res.IsLoggedIn = au.User.ID > 0 || auth.DevDisableAuth()
 	res.Username = au.User.Username
 	api.fillAccountCreatedAt(ctx, au.User.ID, res)
+	api.fillDisplayName(ctx, au.User.ID, res)
 	fillRBACStatus(au, res)
 	fillSystemStatus(au, res)
 	if sid := sessionIDFromHeader(req.Header()); sid != "" {

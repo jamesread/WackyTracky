@@ -75,133 +75,139 @@
 			</button>
 		</template>
 	</Header>
-	<div v-if="repoStatusModal" class="repo-status-overlay" @click.self="repoStatusModal = null">
-		<div class="repo-status-dialog" role="dialog" aria-labelledby="repo-status-title" aria-modal="true">
-			<h2 id="repo-status-title" class="repo-status-title">Repo status (todotxt directory)</h2>
-			<pre class="repo-status-output">{{ repoStatusOutput }}</pre>
-			<div class="repo-status-actions">
-				<button type="button" class="repo-status-close" @click="repoStatusModal = null">Close</button>
-			</div>
+	<Dialog v-model:open="repoStatusModal" title="Repo status (todotxt directory)" size="large">
+		<pre class="repo-status-output">{{ repoStatusOutput }}</pre>
+	</Dialog>
+	<Dialog
+		ref="repoSyncDialogRef"
+		:open="repoSyncModal"
+		title="Sync to git remote"
+		:close-on-backdrop="false"
+		:show-close="!repoSyncRunning"
+		@cancel="onRepoSyncCancel"
+		@update:open="(v) => { if (!v) onRepoSyncDialogClosed(); }"
+	>
+		<p class="repo-sync-step">{{ repoSyncStepLabel }}</p>
+		<div class="repo-sync-progress-track" role="progressbar" :aria-valuenow="repoSyncProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Sync progress">
+			<div class="repo-sync-progress-bar" :style="{ width: repoSyncProgress + '%' }"></div>
 		</div>
-	</div>
-	<div v-if="repoSyncModal" class="repo-status-overlay">
-		<div class="repo-status-dialog repo-sync-dialog" role="dialog" aria-labelledby="repo-sync-title" aria-modal="true">
-			<h2 id="repo-sync-title" class="repo-status-title">Sync to git remote</h2>
-			<p class="repo-sync-step">{{ repoSyncStepLabel }}</p>
-			<div class="repo-sync-progress-track" role="progressbar" :aria-valuenow="repoSyncProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Sync progress">
-				<div class="repo-sync-progress-bar" :style="{ width: repoSyncProgress + '%' }"></div>
-			</div>
-			<pre v-if="repoSyncLog" class="repo-status-output repo-sync-log">{{ repoSyncLog }}</pre>
-			<div class="repo-status-actions">
-				<button type="button" class="repo-status-close" :disabled="repoSyncRunning" @click="closeRepoSyncModal">Close</button>
-			</div>
+		<pre v-if="repoSyncLog" class="repo-status-output repo-sync-log">{{ repoSyncLog }}</pre>
+		<template #actions>
+			<button type="button" class="neutral" :disabled="repoSyncRunning" @click="closeRepoSyncModal">Close</button>
+		</template>
+	</Dialog>
+	<NotificationStack />
+	<Dialog v-model:open="saveSearchModalOpen" title="Save saved search" size="small">
+		<form id="save-search-form" class="save-search-form" @submit.prevent="submitSaveSearch">
+			<label for="save-search-name">Name for this saved search</label>
+			<input
+				id="save-search-name"
+				v-model="saveSearchNameDraft"
+				type="text"
+				class="save-search-input"
+				autocomplete="off"
+				autofocus
+			/>
+			<p v-if="saveSearchError" class="save-search-error" role="alert">{{ saveSearchError }}</p>
+		</form>
+		<template #actions>
+			<button type="button" class="neutral" @click="saveSearchModalOpen = false">Cancel</button>
+			<button type="submit" form="save-search-form" class="good">Save</button>
+		</template>
+	</Dialog>
+	<Dialog :open="!!deleteSearchConfirm" title="Delete saved search" size="small" @update:open="(v) => { if (!v) deleteSearchConfirm = null; }">
+		<p class="delete-search-message">Delete saved search "{{ deleteSearchConfirm?.name ?? 'this search' }}"?</p>
+		<template #actions>
+			<button type="button" class="neutral" @click="deleteSearchConfirm = null">Cancel</button>
+			<button type="button" class="bad" @click="confirmDeleteSearch">Delete</button>
+		</template>
+	</Dialog>
+	<Dialog v-model:open="shortcutsModal" title="Keyboard shortcuts" size="large">
+		<div class="shortcuts-sections">
+			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">Search</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt>
+					<dd>Focus toolbar input, or cycle mode (add task ↔ search) when already focused</dd>
+					<dt><kbd>Ctrl</kbd> + <kbd>F</kbd></dt>
+					<dd>Focus search</dd>
+				</dl>
+			</section>
+			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">General</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>Ctrl</kbd> + <kbd>N</kbd></dt>
+					<dd>Focus add task input</dd>
+					<dt><kbd>m</kbd></dt>
+					<dd>Cycle display mode (Hierarchy / Next actions / Waiting)</dd>
+					<dt><kbd>Escape</kbd></dt>
+					<dd>Cancel edit or exit search</dd>
+				</dl>
+			</section>
+			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">Navigation</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>j</kbd> or <kbd>↓</kbd></dt>
+					<dd>Move down</dd>
+					<dt><kbd>k</kbd> or <kbd>↑</kbd></dt>
+					<dd>Move up</dd>
+					<dt><kbd>Escape</kbd></dt>
+					<dd>Clear row focus</dd>
+				</dl>
+			</section>
+			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">Edit</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>Enter</kbd> or <kbd>e</kbd> or <kbd>F2</kbd></dt>
+					<dd>Start inline edit (when row focused)</dd>
+					<dt><kbd>Escape</kbd></dt>
+					<dd>Cancel edit / close dialogs</dd>
+				</dl>
+			</section>
+			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">Visual mode (select several tasks)</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>v</kbd></dt>
+					<dd>Start selecting at the focused task; <kbd>j</kbd> / <kbd>k</kbd> (or <kbd>↓</kbd> / <kbd>↑</kbd>) extend the selection</dd>
+					<dt><kbd>d</kbd> or <kbd>Delete</kbd></dt>
+					<dd>Mark the selected tasks done (asks first)</dd>
+					<dt><kbd>x</kbd> / <kbd>y</kbd></dt>
+					<dd>Cut / yank the selected tasks; <kbd>p</kbd> pastes them</dd>
+					<dt><kbd>Shift</kbd> + <kbd>M</kbd></dt>
+					<dd>Move the selected tasks to another list</dd>
+					<dt><kbd>v</kbd> or <kbd>Escape</kbd></dt>
+					<dd>Leave visual mode</dd>
+				</dl>
+			</section>
+			<section class="shortcuts-section">
+				<h3 class="shortcuts-section-title">Actions</h3>
+				<dl class="shortcuts-list">
+					<dt><kbd>d</kbd> <kbd>d</kbd> or <kbd>Delete</kbd></dt>
+					<dd>Mark task done</dd>
+					<dt><kbd>y</kbd> <kbd>y</kbd></dt>
+					<dd>Yank (copy) task</dd>
+					<dt><kbd>x</kbd> <kbd>x</kbd></dt>
+					<dd>Cut task (to move it with <kbd>p</kbd>; works across lists)</dd>
+					<dt><kbd>p</kbd></dt>
+					<dd>Paste: moves cut tasks under the focused row, or to this list if none is focused (keeping notes, dates and subtasks); pastes a copy of yanked tasks</dd>
+					<dt><kbd>Shift</kbd> + <kbd>M</kbd></dt>
+					<dd>Move selected task to another list</dd>
+					<dt><kbd>w</kbd> or <kbd>W</kbd></dt>
+					<dd>Set wait until</dd>
+					<dt><kbd>u</kbd> or <kbd>U</kbd></dt>
+					<dd>Set due date</dd>
+					<dt><kbd>i</kbd></dt>
+					<dd>Add subtask (focus add task with current row as parent)</dd>
+					<dt><kbd>r</kbd></dt>
+					<dd>Randomize list order (current view only, not persisted)</dd>
+				</dl>
+			</section>
 		</div>
-	</div>
-	<div v-if="toastMessage" class="toast" :class="'toast-' + toastType" role="status" aria-live="polite">
-		{{ toastMessage }}
-	</div>
-	<div v-if="saveSearchModalOpen" class="save-search-overlay" role="dialog" aria-labelledby="save-search-title" aria-modal="true" @click.self="saveSearchModalOpen = false">
-		<div class="save-search-dialog">
-			<h2 id="save-search-title" class="save-search-title">Save saved search</h2>
-			<form @submit.prevent="submitSaveSearch" class="save-search-form">
-				<label for="save-search-name">Name for this saved search</label>
-				<input
-					id="save-search-name"
-					v-model="saveSearchNameDraft"
-					type="text"
-					class="save-search-input"
-					autocomplete="off"
-				/>
-				<p v-if="saveSearchError" class="save-search-error" role="alert">{{ saveSearchError }}</p>
-				<div class="save-search-actions">
-					<button type="button" class="save-search-btn" @click="saveSearchModalOpen = false">Cancel</button>
-					<button type="submit" class="save-search-btn save-search-btn-primary">Save</button>
-				</div>
-			</form>
-		</div>
-	</div>
-	<div v-if="deleteSearchConfirm" class="delete-search-overlay" role="dialog" aria-labelledby="delete-search-title" aria-modal="true" @click.self="deleteSearchConfirm = null">
-		<div class="delete-search-dialog">
-			<h2 id="delete-search-title" class="delete-search-title">Delete saved search</h2>
-			<p class="delete-search-message">Delete saved search "{{ deleteSearchConfirm?.name ?? 'this search' }}"?</p>
-			<div class="delete-search-actions">
-				<button type="button" class="delete-search-btn" @click="deleteSearchConfirm = null">Cancel</button>
-				<button type="button" class="delete-search-btn delete-search-btn-danger" @click="confirmDeleteSearch">Delete</button>
-			</div>
-		</div>
-	</div>
-	<div v-if="shortcutsModal" class="shortcuts-overlay" role="dialog" aria-labelledby="shortcuts-title" aria-modal="true" @click.self="shortcutsModal = false">
-		<div class="shortcuts-dialog">
-			<h2 id="shortcuts-title" class="shortcuts-title">Keyboard shortcuts</h2>
-			<div class="shortcuts-sections">
-				<section class="shortcuts-section">
-					<h3 class="shortcuts-section-title">Search</h3>
-					<dl class="shortcuts-list">
-						<dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt>
-						<dd>Focus toolbar input, or cycle mode (add task ↔ search) when already focused</dd>
-						<dt><kbd>Ctrl</kbd> + <kbd>F</kbd></dt>
-						<dd>Focus search</dd>
-					</dl>
-				</section>
-				<section class="shortcuts-section">
-					<h3 class="shortcuts-section-title">General</h3>
-					<dl class="shortcuts-list">
-						<dt><kbd>Ctrl</kbd> + <kbd>N</kbd></dt>
-						<dd>Focus add task input</dd>
-						<dt><kbd>m</kbd></dt>
-						<dd>Cycle display mode (Hierarchy / Next actions / Waiting)</dd>
-						<dt><kbd>Escape</kbd></dt>
-						<dd>Cancel edit or exit search</dd>
-					</dl>
-				</section>
-				<section class="shortcuts-section">
-					<h3 class="shortcuts-section-title">Navigation</h3>
-					<dl class="shortcuts-list">
-						<dt><kbd>j</kbd> or <kbd>↓</kbd></dt>
-						<dd>Move down</dd>
-						<dt><kbd>k</kbd> or <kbd>↑</kbd></dt>
-						<dd>Move up</dd>
-						<dt><kbd>Escape</kbd></dt>
-						<dd>Clear row focus</dd>
-					</dl>
-				</section>
-				<section class="shortcuts-section">
-					<h3 class="shortcuts-section-title">Edit</h3>
-					<dl class="shortcuts-list">
-						<dt><kbd>Enter</kbd> or <kbd>e</kbd> or <kbd>F2</kbd></dt>
-						<dd>Start inline edit (when row focused)</dd>
-						<dt><kbd>Escape</kbd></dt>
-						<dd>Cancel edit / close dialogs</dd>
-					</dl>
-				</section>
-				<section class="shortcuts-section">
-					<h3 class="shortcuts-section-title">Actions</h3>
-					<dl class="shortcuts-list">
-						<dt><kbd>d</kbd> <kbd>d</kbd> or <kbd>Delete</kbd></dt>
-						<dd>Mark task done</dd>
-						<dt><kbd>y</kbd> <kbd>y</kbd></dt>
-						<dd>Yank (copy) task</dd>
-						<dt><kbd>x</kbd> <kbd>x</kbd></dt>
-						<dd>Cut task (paste moves it as a subtask of the focused row)</dd>
-						<dt><kbd>p</kbd></dt>
-						<dd>Paste (create task from clipboard; cut removes the original)</dd>
-						<dt><kbd>w</kbd> or <kbd>W</kbd></dt>
-						<dd>Set wait until</dd>
-						<dt><kbd>u</kbd> or <kbd>U</kbd></dt>
-						<dd>Set due date</dd>
-						<dt><kbd>i</kbd></dt>
-						<dd>Add subtask (focus add task with current row as parent)</dd>
-						<dt><kbd>r</kbd></dt>
-						<dd>Randomize list order (current view only, not persisted)</dd>
-					</dl>
-				</section>
-			</div>
-			<div class="shortcuts-actions">
-				<p class="shortcuts-hint">Press <kbd>?</kbd> to open this dialog.</p>
-				<button type="button" class="shortcuts-close-btn" ref="shortcutsCloseRef" @click="shortcutsModal = false">Close</button>
-			</div>
-		</div>
-	</div>
+		<template #actions>
+			<p class="shortcuts-hint">Press <kbd>?</kbd> to open this dialog.</p>
+			<button ref="shortcutsCloseRef" type="button" class="neutral" @click="shortcutsModal = false">Close</button>
+		</template>
+	</Dialog>
 	<Navigation ref="navigation">
 		<div id="layout">
 			<div id="content">
@@ -239,6 +245,9 @@ import { HugeiconsIcon } from '@hugeicons/vue';
 import { Code, ConnectError } from '@connectrpc/connect';
 import Header from 'picocrank/vue/components/Header.vue';
 import Navigation from 'picocrank/vue/components/Navigation.vue';
+import Dialog from 'picocrank/vue/components/Dialog.vue';
+import NotificationStack from './components/NotificationStack.vue';
+import { showNotificationPopup } from 'picocrank/vue/composables/useNotificationPopups.js';
 import LoginForm from './components/LoginForm.vue';
 import AppFooter from './components/AppFooter.vue';
 import { CloudUploadIcon, PinIcon, Folder01Icon, PlayIcon, AlarmClockIcon } from '@hugeicons/core-free-icons';
@@ -267,7 +276,8 @@ const appStatus = useAppStatus();
 const appInit = useAppInit();
 const authReady = ref(false);
 const isLoggedIn = computed(() => Boolean(appStatus.status?.isLoggedIn));
-const username = computed(() => (isLoggedIn.value ? (appStatus.status?.username || '') : ''));
+// Header shows the user's chosen display name (User Preferences), else the username.
+const username = computed(() => (isLoggedIn.value ? (appStatus.status?.displayName || appStatus.status?.username || '') : ''));
 const initShowFooter = computed(() => appInit.init?.showFooter !== false);
 const initShowVersionNumber = computed(() => appInit.init?.showVersionNumber !== false);
 const initShowNewVersions = computed(() => Boolean(appInit.init?.showNewVersions));
@@ -293,18 +303,20 @@ const editingDraft = ref('');
 const searchMode = ref(false);
 const searchInputValue = ref('');
 const refreshTrigger = ref(0);
+// Bumped only when lists themselves change (create/rename/delete); task changes use refreshTrigger.
+const listsChangedTrigger = ref(0);
+// Shared lists (id/title/countItems) so views don't each refetch GetLists.
+const lists = ref([]);
 let searchDebounce = null;
-const toastMessage = ref('');
-const toastType = ref('success'); // 'success' | 'error'
-let toastTimeout = null;
+// Views call the injected showToast(message, 'success' | 'error'); it renders
+// through PicoCrank's notification popups. Errors stay longer and get a copy button.
 function showToast(message, type = 'success') {
-	toastMessage.value = message;
-	toastType.value = type;
-	if (toastTimeout) clearTimeout(toastTimeout);
-	toastTimeout = setTimeout(() => {
-		toastMessage.value = '';
-		toastTimeout = null;
-	}, type === 'error' ? 6000 : 3000);
+	const isError = type === 'error';
+	showNotificationPopup({
+		message: String(message ?? ''),
+		class: isError ? 'critical' : 'good',
+		durationMs: isError ? 8000 : 3000,
+	});
 }
 function toastErrorReason(e) {
 	return e?.message || String(e);
@@ -313,6 +325,7 @@ const submittingTask = ref(false);
 const repoStatusModal = ref(false);
 const repoStatusOutput = ref('');
 const repoSyncModal = ref(false);
+const repoSyncDialogRef = ref(null);
 const repoSyncRunning = ref(false);
 const repoSyncProgress = ref(0);
 const repoSyncStepLabel = ref('');
@@ -740,6 +753,8 @@ provide('editingDraft', editingDraft);
 provide('cancelEdit', cancelEdit);
 provide('submitEdit', submitEdit);
 provide('refreshTrigger', refreshTrigger);
+provide('listsChangedTrigger', listsChangedTrigger);
+provide('lists', lists);
 provide('focusFirstListItemTrigger', focusFirstListItemTrigger);
 provide('setSearchQuery', setSearchQuery);
 provide('displayMode', displayMode);
@@ -801,6 +816,12 @@ async function syncOfflineChanges() {
 
 async function getLists() {
 	if (!navigation.value) return;
+	// Fetch before clearing so the sidebar never sits empty during the request.
+	let fetched = null;
+	if (isOnline.value && window.client) {
+		fetched = (await window.client.getLists()).lists || [];
+		lists.value = fetched;
+	}
 	navigation.value.clearNavigationLinks();
 	navigation.value.addRouterLink('Welcome');
 	navigation.value.addSeparator('nav-lists');
@@ -825,9 +846,8 @@ async function getLists() {
 				type: 'route',
 			});
 		}
-	} else if (window.client) {
-		const ret = await window.client.getLists();
-		for (const list of ret.lists) {
+	} else if (fetched) {
+		for (const list of fetched) {
 			navigation.value.addNavigationLink({
 				name: list.id,
 				title: list.title,
@@ -847,12 +867,6 @@ function openShortcutsDialog() {
 	});
 }
 
-function onShortcutsKeydown(e) {
-	if (e.key === 'Escape') {
-		shortcutsModal.value = false;
-		e.preventDefault();
-	}
-}
 function onShortcutsOpenKeydown(e) {
 	const tag = document.activeElement?.tagName?.toLowerCase();
 	if (tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable) return;
@@ -878,6 +892,19 @@ function stopRepoSyncProgress() {
 		clearInterval(repoSyncProgressTimer);
 		repoSyncProgressTimer = null;
 	}
+}
+
+// The sync dialog can't be dismissed mid-sync: block Escape, and if the browser
+// closes it anyway (repeated Escape), put it back.
+function onRepoSyncCancel(e) {
+	if (repoSyncRunning.value) e.preventDefault();
+}
+function onRepoSyncDialogClosed() {
+	if (repoSyncRunning.value) {
+		repoSyncDialogRef.value?.show();
+		return;
+	}
+	closeRepoSyncModal();
 }
 
 function closeRepoSyncModal() {
@@ -977,18 +1004,13 @@ watch(isOnline, (online) => {
 	}
 });
 
-watch(refreshTrigger, () => { getLists(); });
+watch(listsChangedTrigger, () => { getLists(); });
+// Offline shows only the cached Inbox in the nav; restore the full lists on reconnect.
+watch(isOnline, (online) => { if (online) listsChangedTrigger.value++; });
 watch(savedSearchDropdownOpen, (open) => {
 	if (open) {
 		savedSearchFilter.value = '';
 		nextTick(() => savedSearchFilterInputRef.value?.focus());
-	}
-});
-watch(shortcutsModal, (open) => {
-	if (open) {
-		document.addEventListener('keydown', onShortcutsKeydown);
-	} else {
-		document.removeEventListener('keydown', onShortcutsKeydown);
 	}
 });
 watch(useMonospaceFont, (enabled) => {
@@ -1232,18 +1254,6 @@ function onSavedSearchSelectClickOutside(e) {
 .saved-search-select-save-btn:hover {
 	background: #eee;
 }
-.save-search-btn {
-	padding: 0.25rem 0.5rem;
-	border: 1px solid rgba(255, 255, 255, 0.5);
-	border-radius: 4px;
-	background: transparent;
-	color: rgba(255, 255, 255, 0.9);
-	font-size: 0.8rem;
-	cursor: pointer;
-}
-.save-search-btn:hover {
-	background: rgba(255, 255, 255, 0.15);
-}
 /* Match PicoCrank header action chrome (full-height, borderless) */
 .options-btn {
 	display: inline-flex;
@@ -1274,34 +1284,9 @@ function onSavedSearchSelectClickOutside(e) {
 	margin-left: 0;
 	font-size: 0.875rem;
 }
-.repo-status-overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.4);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 1000;
-}
-.repo-status-dialog {
-	background: #fff;
-	border-radius: 0.5rem;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-	padding: 1.25rem;
-	min-width: 24rem;
-	max-width: 90vw;
-	max-height: 80vh;
-	display: flex;
-	flex-direction: column;
-}
-.repo-status-title {
-	margin: 0 0 0.75rem 0;
-	font-size: 1.1rem;
-}
 .repo-status-output {
-	flex: 1;
 	min-height: 8rem;
-	margin: 0 0 1rem 0;
+	margin: 0;
 	padding: 0.75rem;
 	background: #f5f5f5;
 	border-radius: 0.35rem;
@@ -1309,24 +1294,6 @@ function onSavedSearchSelectClickOutside(e) {
 	overflow: auto;
 	white-space: pre-wrap;
 	word-break: break-all;
-}
-.repo-status-actions {
-	display: flex;
-	justify-content: flex-end;
-}
-.repo-status-close {
-	padding: 0.4rem 0.75rem;
-	border-radius: 0.35rem;
-	border: 1px solid #ccc;
-	font-size: 0.9rem;
-	cursor: pointer;
-	background: #fff;
-}
-.repo-status-close:hover {
-	background: #f0f0f0;
-}
-.repo-sync-dialog {
-	min-width: 26rem;
 }
 .repo-sync-step {
 	margin: 0 0 0.75rem 0;
@@ -1348,26 +1315,7 @@ function onSavedSearchSelectClickOutside(e) {
 }
 .repo-sync-log {
 	min-height: 4rem;
-}
-.toast {
-	position: fixed;
-	bottom: 1.5rem;
-	left: 50%;
-	transform: translateX(-50%);
-	padding: 0.5rem 1rem;
-	border-radius: 0.35rem;
-	font-size: 0.9rem;
-	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-	z-index: 1001;
-	max-width: 90vw;
-}
-.toast-success {
-	background: #0a7c42;
-	color: #fff;
-}
-.toast-error {
-	background: #c00;
-	color: #fff;
+	margin-top: 1rem;
 }
 .toolbar-submit-btn:disabled {
 	opacity: 0.7;
@@ -1400,30 +1348,6 @@ function onSavedSearchSelectClickOutside(e) {
 	flex: 1;
 }
 
-.save-search-overlay,
-.delete-search-overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.4);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 1000;
-}
-.save-search-dialog,
-.delete-search-dialog {
-	background: #fff;
-	border-radius: 0.5rem;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-	padding: 1.25rem;
-	min-width: 18rem;
-	max-width: 90vw;
-}
-.save-search-title,
-.delete-search-title {
-	margin: 0 0 1rem 0;
-	font-size: 1.1rem;
-}
 .save-search-form label {
 	display: block;
 	margin-bottom: 0.35rem;
@@ -1444,77 +1368,12 @@ function onSavedSearchSelectClickOutside(e) {
 	font-size: 0.875rem;
 	color: #c00;
 }
-.save-search-actions,
-.delete-search-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.5rem;
-	margin-top: 1rem;
-}
-.save-search-btn,
-.delete-search-btn {
-	padding: 0.4rem 0.75rem;
-	border: 1px solid #ccc;
-	border-radius: 0.35rem;
-	background: #fff;
-	font-size: 0.95rem;
-	cursor: pointer;
-}
-.save-search-btn:hover,
-.delete-search-btn:hover {
-	background: #f0f0f0;
-}
-.save-search-btn-primary {
-	background: #333;
-	color: #fff;
-	border-color: #333;
-}
-.save-search-btn-primary:hover {
-	background: #555;
-}
 .delete-search-message {
 	margin: 0;
 	font-size: 0.95rem;
 	color: #333;
 }
-.delete-search-btn-danger {
-	background: #c00;
-	color: #fff;
-	border-color: #c00;
-}
-.delete-search-btn-danger:hover {
-	background: #a00;
-}
 
-.shortcuts-overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.4);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 1000;
-}
-.shortcuts-dialog {
-	background: #fff;
-	border-radius: 0.5rem;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-	padding: 1.25rem;
-	min-width: 22rem;
-	max-width: 90vw;
-	max-height: 85vh;
-	display: flex;
-	flex-direction: column;
-}
-.shortcuts-title {
-	margin: 0 0 1rem 0;
-	font-size: 1.1rem;
-}
-.shortcuts-sections {
-	overflow-y: auto;
-	flex: 1;
-	margin-bottom: 1rem;
-}
 .shortcuts-section {
 	margin-bottom: 1rem;
 }
@@ -1554,27 +1413,10 @@ function onSavedSearchSelectClickOutside(e) {
 	margin: 0;
 	color: #333;
 }
-.shortcuts-actions {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-}
 .shortcuts-hint {
-	margin: 0;
+	margin: 0 auto 0 0;
 	font-size: 0.875rem;
 	color: #666;
-}
-.shortcuts-close-btn {
-	padding: 0.4rem 0.75rem;
-	border-radius: 0.35rem;
-	border: 1px solid #ccc;
-	font-size: 0.9rem;
-	cursor: pointer;
-	background: #fff;
-}
-.shortcuts-close-btn:hover {
-	background: #f0f0f0;
 }
 .login-shell {
 	max-width: 28rem;

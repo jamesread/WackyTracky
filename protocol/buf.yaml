@@ -4,7 +4,16 @@ deps:
   - buf.build/googleapis/googleapis
 lint:
   use:
-    - DEFAULT
+    - STANDARD
+  # Renaming these would change the wire/JSON API and Go import paths that
+  # existing clients depend on.
+  except:
+    - PACKAGE_DIRECTORY_MATCH
+  ignore_only:
+    FIELD_LOWER_SNAKE_CASE:
+      - wacky-tracky/clientapi/v1/wt.proto
+    RPC_RESPONSE_STANDARD_NAME:
+      - wacky-tracky/clientapi/v1/wt.proto
 build:
 breaking:
   use:

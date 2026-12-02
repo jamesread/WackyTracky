@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Section from 'picocrank/vue/components/Section.vue'
 import CheckGroup from 'picocrank/vue/components/CheckGroup.vue'
+import Dialog from 'picocrank/vue/components/Dialog.vue'
 import FormField from 'picocrank/vue/components/FormField.vue'
 import FormLayout from 'picocrank/vue/components/FormLayout.vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
@@ -26,7 +27,7 @@ const savingGroups = ref(false)
 const deleteError = ref('')
 const deleting = ref(false)
 const confirmDeleteOpen = ref(false)
-const resetDialog = ref(null)
+const resetDialogOpen = ref(false)
 const resetPassword = ref('')
 const resetError = ref('')
 const resetting = ref(false)
@@ -118,12 +119,12 @@ async function saveGroups() {
 function openResetDialog() {
 	resetPassword.value = ''
 	resetError.value = ''
-	resetDialog.value?.showModal()
+	resetDialogOpen.value = true
 	nextTick(() => document.getElementById('reset-password-input')?.focus())
 }
 
 function closeResetDialog() {
-	resetDialog.value?.close()
+	resetDialogOpen.value = false
 }
 
 async function submitResetPassword() {
@@ -189,10 +190,14 @@ onMounted(load)
 </script>
 
 <template>
-	<dialog ref="resetDialog" class="dialog" @close="resetPassword = ''; resetError = ''">
-		<h2>Reset password</h2>
+	<Dialog
+		v-model:open="resetDialogOpen"
+		title="Reset password"
+		size="small"
+		@close="resetPassword = ''; resetError = ''"
+	>
 		<p>Set a new password for {{ user?.username }}.</p>
-		<FormLayout @submit.prevent="submitResetPassword">
+		<FormLayout id="reset-password-form" @submit.prevent="submitResetPassword">
 			<FormField label="New password" for="reset-password-input">
 				<input
 					id="reset-password-input"
@@ -205,35 +210,25 @@ onMounted(load)
 				/>
 			</FormField>
 			<p v-if="resetError" class="inline-notification error">{{ resetError }}</p>
-			<template #actions>
-				<button type="button" class="neutral" :disabled="resetting" @click="closeResetDialog">Cancel</button>
-				<button type="submit" class="good" :disabled="resetting">
-					{{ resetting ? 'Saving…' : 'Reset password' }}
-				</button>
-			</template>
 		</FormLayout>
-	</dialog>
+		<template #actions>
+			<button type="button" class="neutral" :disabled="resetting" @click="closeResetDialog">Cancel</button>
+			<button type="submit" form="reset-password-form" class="good" :disabled="resetting">
+				{{ resetting ? 'Saving…' : 'Reset password' }}
+			</button>
+		</template>
+	</Dialog>
 
-	<div
-		v-if="confirmDeleteOpen"
-		class="confirm-overlay"
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="confirm-delete-title"
-		@click.self="confirmDeleteOpen = false"
-	>
-		<div class="confirm-dialog">
-			<h2 id="confirm-delete-title">Delete user</h2>
-			<p>Delete user {{ user?.username }}? This cannot be undone.</p>
-			<p v-if="deleteError" class="inline-notification error">{{ deleteError }}</p>
-			<div class="confirm-actions">
-				<button type="button" class="neutral" @click="confirmDeleteOpen = false">Cancel</button>
-				<button type="button" class="bad" :disabled="deleting" @click="removeUser">
-					{{ deleting ? 'Deleting…' : 'Delete' }}
-				</button>
-			</div>
-		</div>
-	</div>
+	<Dialog v-model:open="confirmDeleteOpen" title="Delete user" size="small">
+		<p>Delete user {{ user?.username }}? This cannot be undone.</p>
+		<p v-if="deleteError" class="inline-notification error">{{ deleteError }}</p>
+		<template #actions>
+			<button type="button" class="neutral" @click="confirmDeleteOpen = false">Cancel</button>
+			<button type="button" class="bad" :disabled="deleting" @click="removeUser">
+				{{ deleting ? 'Deleting…' : 'Delete' }}
+			</button>
+		</template>
+	</Dialog>
 
 	<Section :title="user?.username || 'User'" :icon="UserIcon" :padding="true">
 		<template #toolbar>
@@ -337,27 +332,5 @@ onMounted(load)
 }
 .account-info dd {
 	margin: 0;
-}
-.confirm-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 1000;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: rgba(0, 0, 0, 0.35);
-}
-.confirm-dialog {
-	background: var(--femtocrank-bg, #fff);
-	padding: 1.25rem;
-	border-radius: 0.35rem;
-	max-width: 24rem;
-	width: 90%;
-}
-.confirm-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.5rem;
-	margin-top: 1rem;
 }
 </style>
