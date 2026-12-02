@@ -73,9 +73,16 @@ func pathUnderWebUI(localPath, webuiDir string) bool {
 	return abs == webuiAbs || strings.HasPrefix(abs, webuiAbs+string(filepath.Separator))
 }
 
-func regularFileExists(localPath string) bool {
-	f, err := os.Stat(localPath)
-	return err == nil && f != nil && !f.IsDir()
+// regularFileExists reports whether name (relative to dir) is a regular file.
+// os.Root refuses names that escape dir, including via symlinks.
+func regularFileExists(dir, name string) bool {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return false
+	}
+	defer func() { _ = root.Close() }()
+	f, err := root.Stat(name)
+	return err == nil && !f.IsDir()
 }
 
 func getOrHead(r *http.Request) bool {
@@ -114,12 +121,12 @@ func spaFallback(webuiDir string, next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		localPath := filepath.Join(webuiDir, filepath.FromSlash(strings.TrimPrefix(path.Clean(r.URL.Path), "/")))
-		if !pathUnderWebUI(localPath, webuiDir) {
+		relPath := filepath.FromSlash(strings.TrimPrefix(path.Clean(r.URL.Path), "/"))
+		if !pathUnderWebUI(filepath.Join(webuiDir, relPath), webuiDir) {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if regularFileExists(localPath) {
+		if regularFileExists(webuiDir, relPath) {
 			next.ServeHTTP(w, r)
 			return
 		}
