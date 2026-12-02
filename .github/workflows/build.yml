@@ -14,6 +14,9 @@ on:
       - '*'
     branches:
       - main
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
 
 permissions:
   contents: write   # semantic-release: create releases and tags
@@ -48,6 +51,7 @@ jobs:
         run: make -wC frontend ci
 
       - name: Login to ghcr
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -57,8 +61,8 @@ jobs:
       - name: Test build
         run: make -w service
 
-      - name: Unit tests
-        run: make -wC service test
+      - name: Unit tests (race detector)
+        run: make -wC service test-race
 
       - name: Frontend tests
         run: make -wC frontend test
@@ -66,13 +70,22 @@ jobs:
       - name: Frontend lint
         run: make -wC frontend lint
 
+      - name: Service codestyle
+        uses: golangci/golangci-lint-action@v8
+        with:
+          working-directory: service
+
+      - name: Integration tests
+        run: make integration-tests
+
       - name: Install goreleaser
+        if: github.event_name != 'pull_request'
         uses: goreleaser/goreleaser-action@v6
         with:
           install-only: true
 
       - name: release
-        if: github.ref_type != 'tag'
+        if: github.event_name != 'pull_request' && github.ref_type != 'tag'
         uses: cycjimmy/semantic-release-action@v4
         with:
           extra_plugins: |
