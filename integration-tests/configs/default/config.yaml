@@ -1,9 +1,11 @@
 ---
+# Copied into a fresh temporary server directory for every runner.start();
+# paths are relative to that directory.
 database:
   driver: todotxt
-  database: ./testdata/todotxt
+  database: ./data/todotxt
 
 iam:
-  database: ./testdata/iam.sqlite
+  database: ./data/iam.sqlite
 
 auth: {}

@@ -24,15 +24,35 @@ npm install --no-fund
 npx mocha tests --recursive -t 15000
 ```
 
-The runner builds the frontend and service, starts the server (with config from `configs/default/`), runs the tests, then stops the server.
+The global setup builds the frontend and service once. Each test file then
+starts its own server with `runner.start()` and stops it with `runner.stop()`.
+
+Every `runner.start()` gets a fresh temporary directory (config from
+`configs/default/`, an empty task store and IAM database) and a free port, so
+test files never share data and your own `service/config.yaml` is not touched.
+
+- `runner.start()` runs with `WACKYTRACKY_DEV_DISABLE_AUTH=true` (an anonymous
+  superuser), for task-UI tests that don't need a login.
+- `runner.start({ auth: true })` needs a real login. A fresh database creates
+  the default `admin` / `admin` account; use `loginViaForm()` from
+  `lib/elements.js`, or `new Api(url).login()` for API calls.
 
 ## Structure
 
-- `configs/default/config.yaml` — config used when starting the server (copied to service/ for the run).
-- `lib/elements.js` — shared helpers (e.g. getRootAndWait, takeScreenshotOnFailure).
-- `mochaSetup.mjs` — global setup: headless Chrome WebDriver and runner.
-- `runner.mjs` — starts/stops the WackyTracky server (build frontend, build service, spawn server, wait-on port 8080).
-- `tests/` — Mocha test files (e.g. `tests/pageTitle/pageTitle.mjs`).
+- `configs/default/config.yaml` — config template for each server (paths relative to its temp directory).
+- `lib/api.mjs` — small Connect JSON client for seeding data and checking results (`createList`, `createTask`, `listTasks`, `setNote`, ...).
+- `lib/elements.js` — browser helpers: `loginViaForm`, `openList`, `clickRow`, `rowContents`, `pressKeys`, `pressShift`, `openDialog`, screenshots on failure.
+- `mochaSetup.mjs` — global setup: builds once, starts headless Chrome, creates the runner.
+- `runner.mjs` — starts/stops a WackyTracky server per test file.
+- `tests/` — Mocha test files (e.g. `tests/visualMode/visualMode.mjs`).
+
+### Writing tests
+
+- PicoCrank dialogs stay in the page when closed. Find buttons inside the open
+  one with `openDialog(title)`, not across the whole page.
+- List shortcuts listen on the document: send them with `pressKeys(...)`.
+- Rows re-render after background refreshes; read text with `rowContents()` /
+  `textsOf()` (one in-page call) rather than holding element references.
 
 ## Single test
 
