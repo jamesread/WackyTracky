@@ -21,12 +21,12 @@
 			<p>{{ emptyStateMessage }}</p>
 		</div>
 		<div v-else class="task-list-container">
-			<div v-if="visualAnchorId" class="visual-mode-bar" role="status" aria-live="polite">
-				<strong>-- VISUAL --</strong> {{ taskCount(visualSelection.length) }} selected
-				<span class="visual-mode-keys">
+			<NotificationBlock v-if="visualAnchorId" class="visual-mode-bar" type="info" label="VISUAL" aria-live="polite">
+				{{ taskCount(visualSelection.length) }} selected
+				<span class="subtle visual-mode-keys">
 					<kbd>d</kbd> done · <kbd>x</kbd> cut · <kbd>y</kbd> yank · <kbd>Shift</kbd>+<kbd>M</kbd> move · <kbd>Esc</kbd> cancel
 				</span>
-			</div>
+			</NotificationBlock>
 			<TransitionGroup
 				tag="ul"
 				name="task-row"
@@ -262,6 +262,7 @@
 	import FormField from 'picocrank/vue/components/FormField.vue';
 	import FormLayout from 'picocrank/vue/components/FormLayout.vue';
 	import Dialog from 'picocrank/vue/components/Dialog.vue';
+	import NotificationBlock from 'picocrank/vue/components/NotificationBlock.vue';
 	import { useSettings } from '../composables/useSettings.js';
 	import { getCachedList, getOfflineTasks, getOfflineEdits, INBOX_LIST_ID } from '../../../js/modules/offlineStorage.js';
 	import { describeApiError } from '../../../js/modules/apiError.js';
@@ -1607,23 +1608,16 @@
 		background-color: #f0f6ff;
 		box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
 	}
+	/* Same treatment as selected rows in PicoCrank's Table (femtocrank tokens, theme-aware). */
 	li.task-row.task-row-selected {
-		background-color: #e8f0fe;
-		box-shadow: inset 4px 0 0 #3b6fd8;
+		background-color: var(--control-checked-bg);
+		color: var(--control-checked-fg);
 	}
-	.visual-mode-bar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
-		align-items: baseline;
-		margin-bottom: 0.5rem;
-		padding: 0.4rem 0.6rem;
-		border: 1px solid var(--border-color, #d7d7d7);
-		border-radius: 0.35rem;
-		font-size: 0.9rem;
+	li.task-row.task-row-selected:hover {
+		background-color: var(--control-checked-hover-bg);
 	}
 	.visual-mode-keys {
-		color: #555;
+		margin-left: 0.75em;
 	}
 	li.task-row-focused {
 		box-shadow: 0 0 0 2px #000;
