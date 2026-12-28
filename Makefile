@@ -41,4 +41,22 @@ certs:
 screenshots:
 	$(MAKE) -wC var/marketing/screenshots
 
-.PHONY: default service frontend generate docs integration-tests test lint codestyle go-tools certs screenshots
+# PWA icons: icon.svg is a plain-SVG export of the logo; the PNGs are rendered from it.
+ICON_SIZES = 72 96 128 144 152 192 384 512
+ICON_DIR = frontend/public/icons
+LOGO_SVG = var/logo.svg
+
+icons: $(ICON_DIR)/icon.svg $(foreach size,$(ICON_SIZES),$(ICON_DIR)/icon-$(size)x$(size).png)
+
+$(ICON_DIR)/icon.svg: $(LOGO_SVG)
+	@mkdir -p $(ICON_DIR)
+	inkscape --export-plain-svg --export-filename="$@" "$<"
+
+$(ICON_DIR)/icon-%.png: $(ICON_DIR)/icon.svg
+	@size=$$(echo $* | sed 's/x.*//'); \
+	inkscape --export-filename="$@" --export-width=$$size --export-height=$$size "$<"
+
+icons-clean:
+	rm -f $(foreach size,$(ICON_SIZES),$(ICON_DIR)/icon-$(size)x$(size).png)
+
+.PHONY: default service frontend generate docs integration-tests test lint codestyle go-tools certs screenshots icons icons-clean
