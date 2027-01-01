@@ -88,9 +88,7 @@
 		@update:open="(v) => { if (!v) onRepoSyncDialogClosed(); }"
 	>
 		<p class="repo-sync-step">{{ repoSyncStepLabel }}</p>
-		<div class="repo-sync-progress-track" role="progressbar" :aria-valuenow="repoSyncProgress" aria-valuemin="0" aria-valuemax="100" aria-label="Sync progress">
-			<div class="repo-sync-progress-bar" :style="{ width: repoSyncProgress + '%' }"></div>
-		</div>
+		<progress class="repo-sync-progress" :value="repoSyncProgress" max="100" aria-label="Sync progress"></progress>
 		<pre v-if="repoSyncLog" class="repo-status-output repo-sync-log">{{ repoSyncLog }}</pre>
 		<template #actions>
 			<button type="button" class="neutral" :disabled="repoSyncRunning" @click="closeRepoSyncModal">Close</button>
@@ -108,7 +106,7 @@
 				autocomplete="off"
 				autofocus
 			/>
-			<p v-if="saveSearchError" class="save-search-error" role="alert">{{ saveSearchError }}</p>
+			<p v-if="saveSearchError" class="inline-notification error" role="alert">{{ saveSearchError }}</p>
 		</form>
 		<template #actions>
 			<button type="button" class="neutral" @click="saveSearchModalOpen = false">Cancel</button>
@@ -204,7 +202,7 @@
 			</section>
 		</div>
 		<template #actions>
-			<p class="shortcuts-hint">Press <kbd>?</kbd> to open this dialog.</p>
+			<p class="subtle shortcuts-hint">Press <kbd>?</kbd> to open this dialog.</p>
 			<button ref="shortcutsCloseRef" type="button" class="neutral" @click="shortcutsModal = false">Close</button>
 		</template>
 	</Dialog>
@@ -1102,8 +1100,8 @@ function onSavedSearchSelectClickOutside(e) {
 
 <style scoped>
 .offline-banner {
-	background: #f59e0b;
-	color: #fff;
+	background: var(--karma-warning);
+	color: var(--karma-on-bg-fg);
 	text-align: center;
 	padding: 0.4rem 1rem;
 	font-size: 0.875rem;
@@ -1134,33 +1132,17 @@ function onSavedSearchSelectClickOutside(e) {
 .toolbar-input {
 	flex: 1;
 	min-width: 0;
-	border-color: rgba(255, 255, 255, 0.3);
-	background: rgba(255, 255, 255, 0.15);
-	color: #fff;
+	border-color: color-mix(in srgb, var(--header-fg-color) 30%, transparent);
+	background: color-mix(in srgb, var(--header-fg-color) 15%, transparent);
+	color: var(--header-fg-color);
+}
+.toolbar-input:focus-visible,
+.saved-search-select-trigger:focus-visible {
+	outline: 2px solid var(--header-focus-outline-color);
+	outline-offset: 2px;
 }
 .toolbar-input::placeholder {
-	color: rgba(255, 255, 255, 0.6);
-}
-.toolbar-input:focus {
-	outline: none;
-	border-color: rgba(255, 255, 255, 0.6);
-	background: rgba(255, 255, 255, 0.2);
-}
-.toolbar-submit-btn {
-	height: 2rem;
-	padding: 0 0.6rem;
-	margin: 0;
-	box-sizing: border-box;
-	border-radius: 4px;
-	border: 1px solid rgba(255, 255, 255, 0.5);
-	background: transparent;
-	color: #fff;
-	font-size: 0.875rem;
-	line-height: 1.25;
-	cursor: pointer;
-}
-.toolbar-submit-btn:hover {
-	background: rgba(255, 255, 255, 0.15);
+	color: color-mix(in srgb, var(--header-fg-color) 85%, transparent);
 }
 .toolbar-saved-searches {
 	display: flex;
@@ -1177,14 +1159,14 @@ function onSavedSearchSelectClickOutside(e) {
 	display: flex;
 	align-items: center;
 	min-width: 8rem;
-	border-color: rgba(255, 255, 255, 0.5);
-	background: rgba(255, 255, 255, 0.1);
-	color: #fff;
+	border-color: color-mix(in srgb, var(--header-fg-color) 50%, transparent);
+	background: color-mix(in srgb, var(--header-fg-color) 10%, transparent);
+	color: var(--header-fg-color);
 	cursor: pointer;
 }
 .saved-search-select-trigger:hover,
 .saved-search-select-trigger.open {
-	background: rgba(255, 255, 255, 0.2);
+	background: color-mix(in srgb, var(--header-fg-color) 20%, transparent);
 }
 .saved-search-select-value {
 	display: block;
@@ -1202,23 +1184,16 @@ function onSavedSearchSelectClickOutside(e) {
 	max-height: 16rem;
 	display: flex;
 	flex-direction: column;
-	background: #fff;
-	border-radius: 4px;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	background: var(--menu-dropdown-background-color);
+	color: var(--text-color);
+	border-radius: var(--menu-dropdown-radius);
+	box-shadow: var(--menu-dropdown-shadow);
 	z-index: 100;
 }
 .saved-search-select-filter {
-	width: 100%;
+	margin: 0.25rem;
 	padding: 0.4rem 0.6rem;
-	border: none;
-	border-bottom: 1px solid #e0e0e0;
-	border-radius: 4px 4px 0 0;
 	font-size: 0.875rem;
-	box-sizing: border-box;
-}
-.saved-search-select-filter:focus {
-	outline: none;
-	border-color: #666;
 }
 .saved-search-select-list {
 	margin: 0;
@@ -1231,28 +1206,29 @@ function onSavedSearchSelectClickOutside(e) {
 .saved-search-select-option {
 	padding: 0.35rem 0.6rem;
 	font-size: 0.875rem;
-	color: #333;
 	cursor: pointer;
 }
 .saved-search-select-option:hover {
-	background: #f0f0f0;
+	background: var(--menu-dropdown-link-hover-background-color);
+	color: var(--hover-text-color);
 }
 .saved-search-select-empty {
 	padding: 0.5rem 0.6rem;
 	font-size: 0.875rem;
-	color: #666;
+	color: var(--muted-text-color);
 }
-.saved-search-select-save-btn {
+/* Inside the header, so this has to outrank PicoCrank's header button colours. */
+.saved-search-select-dropdown .saved-search-select-save-btn {
 	margin: 0.25rem;
 	padding: 0.35rem 0.6rem;
-	border: 1px solid #ccc;
-	border-radius: 4px;
-	background: #f8f8f8;
+	border: 1px solid var(--border-color);
+	border-radius: .4em;
+	color: var(--text-color);
 	font-size: 0.8rem;
-	cursor: pointer;
 }
-.saved-search-select-save-btn:hover {
-	background: #eee;
+.saved-search-select-dropdown .saved-search-select-save-btn:hover {
+	background: var(--menu-dropdown-link-hover-background-color);
+	color: var(--hover-text-color);
 }
 /* Match PicoCrank header action chrome (full-height, borderless) */
 .options-btn {
@@ -1266,15 +1242,15 @@ function onSavedSearchSelectClickOutside(e) {
 	border: 0;
 	border-radius: 0;
 	background: transparent;
-	color: var(--header-fg-color, #fff);
+	color: var(--header-fg-color);
 	font-size: inherit;
 	font-weight: normal;
 	line-height: 1;
 	cursor: pointer;
 }
 .options-btn:hover:not(:disabled) {
-	background: var(--header-hover-background-color, rgba(255, 255, 255, 0.15));
-	color: var(--header-hover-text-color, #fff);
+	background: var(--header-hover-background-color);
+	color: var(--header-hover-text-color);
 }
 .options-btn:disabled {
 	opacity: 0.45;
@@ -1288,7 +1264,7 @@ function onSavedSearchSelectClickOutside(e) {
 	min-height: 8rem;
 	margin: 0;
 	padding: 0.75rem;
-	background: #f5f5f5;
+	background: var(--standout-bg-color);
 	border-radius: 0.35rem;
 	font-size: 0.85rem;
 	overflow: auto;
@@ -1298,40 +1274,14 @@ function onSavedSearchSelectClickOutside(e) {
 .repo-sync-step {
 	margin: 0 0 0.75rem 0;
 	font-size: 0.95rem;
-	color: #444;
 }
-.repo-sync-progress-track {
-	height: 0.5rem;
-	background: #e8e8e8;
-	border-radius: 999px;
-	overflow: hidden;
+.repo-sync-progress {
+	width: 100%;
 	margin-bottom: 1rem;
-}
-.repo-sync-progress-bar {
-	height: 100%;
-	background: #2f855a;
-	border-radius: 999px;
-	transition: width 0.35s ease;
 }
 .repo-sync-log {
 	min-height: 4rem;
 	margin-top: 1rem;
-}
-.toolbar-submit-btn:disabled {
-	opacity: 0.7;
-	cursor: not-allowed;
-}
-.toolbar-submit-spinner {
-	display: inline-block;
-	width: 1em;
-	height: 1em;
-	border: 2px solid rgba(255, 255, 255, 0.4);
-	border-top-color: #fff;
-	border-radius: 50%;
-	animation: toolbar-spin 0.7s linear infinite;
-}
-@keyframes toolbar-spin {
-	to { transform: rotate(360deg); }
 }
 
 #layout {
@@ -1359,19 +1309,11 @@ function onSavedSearchSelectClickOutside(e) {
 	box-sizing: border-box;
 	padding: 0.4rem 0.6rem;
 	margin-bottom: 0.5rem;
-	border: 1px solid #ccc;
-	border-radius: 0.35rem;
 	font-size: 0.95rem;
-}
-.save-search-error {
-	margin: 0 0 0.5rem 0;
-	font-size: 0.875rem;
-	color: #c00;
 }
 .delete-search-message {
 	margin: 0;
 	font-size: 0.95rem;
-	color: #333;
 }
 
 .shortcuts-section {
@@ -1384,7 +1326,6 @@ function onSavedSearchSelectClickOutside(e) {
 	margin: 0 0 0.35rem 0;
 	font-size: 0.95rem;
 	font-weight: 600;
-	color: #333;
 }
 .shortcuts-list {
 	display: grid;
@@ -1397,26 +1338,22 @@ function onSavedSearchSelectClickOutside(e) {
 .shortcuts-list dt {
 	margin: 0;
 	font-weight: 500;
-	color: #555;
 }
 .shortcuts-list kbd {
 	display: inline-block;
 	padding: 0.15rem 0.4rem;
 	font-family: inherit;
 	font-size: 0.85em;
-	background: #f0f0f0;
-	border: 1px solid #ccc;
+	background: var(--standout-bg-color);
+	border: 1px solid var(--border-color);
 	border-radius: 0.25rem;
-	box-shadow: 0 1px 0 #ccc;
+	box-shadow: 0 1px 0 var(--border-color);
 }
 .shortcuts-list dd {
 	margin: 0;
-	color: #333;
 }
 .shortcuts-hint {
 	margin: 0 auto 0 0;
-	font-size: 0.875rem;
-	color: #666;
 }
 .login-shell {
 	max-width: 28rem;

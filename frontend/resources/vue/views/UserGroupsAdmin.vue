@@ -207,7 +207,7 @@ onMounted(load)
 				:show-pagination="groups.length > 10"
 			>
 				<template #cell-name="{ value, row }">
-					<RouterLink :to="{ name: 'userGroupEdit', params: { id: row.id } }" class="title-link">
+					<RouterLink :to="{ name: 'userGroupEdit', params: { id: row.id } }">
 						<strong>{{ value }}</strong>
 					</RouterLink>
 				</template>
@@ -245,15 +245,6 @@ onMounted(load)
 .list-table-wrap {
 	margin-top: 0.5rem;
 	margin-bottom: 1.5rem;
-}
-
-.title-link {
-	color: var(--pico-primary);
-	text-decoration: none;
-}
-
-.title-link:hover {
-	text-decoration: underline;
 }
 
 .actions-cell {

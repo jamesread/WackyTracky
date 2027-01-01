@@ -71,7 +71,7 @@
 			class="tpp-rule-result"
 			:class="{
 				'tpp-rule-result-ok': ruleTestResult?.compiles && ruleTestResult?.evalError === undefined,
-				'tpp-rule-result-err': ruleTestResult?.compileError || ruleTestResult?.evalError,
+				'inline-notification error': ruleTestResult?.compileError || ruleTestResult?.evalError,
 			}"
 		>
 			<template v-if="!ruleTestResult.compiles">
@@ -356,13 +356,13 @@ onMounted(fetchAll);
 .tpp-intro,
 .tpp-rule-hint {
 	margin: 0 0 1rem;
-	color: var(--muted-text-color, #666);
+	color: var(--muted-text-color);
 	font-size: 0.9rem;
 }
 
 .tpp-rule-hint code {
 	font-size: 0.85em;
-	background: var(--standout-bg-color, #f5f5f5);
+	background: var(--standout-bg-color);
 	padding: 0.1rem 0.3rem;
 	border-radius: 0.2rem;
 }
@@ -390,9 +390,9 @@ onMounted(fetchAll);
 .tpp-table-header {
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--muted-text-color, #666);
+	color: var(--muted-text-color);
 	padding-bottom: 0.25rem;
-	border-bottom: 1px solid var(--border-color, #ccc);
+	border-bottom: 1px solid var(--border-color);
 }
 
 .tpp-col-name {
@@ -411,12 +411,9 @@ onMounted(fetchAll);
 }
 
 .tpp-rule-result-ok {
-	color: var(--muted-text-color, #666);
+	color: var(--muted-text-color);
 }
 
-.tpp-rule-result-err {
-	color: var(--karma-bad, #c00);
-}
 
 .tpp-rule-result-label {
 	font-weight: 500;

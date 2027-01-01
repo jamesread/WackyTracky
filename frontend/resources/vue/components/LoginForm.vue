@@ -67,7 +67,7 @@ async function onLocalLogin(payload) {
 .sso-signin {
 	margin-top: 1.5em;
 	padding-top: 1em;
-	border-top: 1px solid var(--border-color, #ccc);
+	border-top: 1px solid var(--border-color);
 	text-align: center;
 }
 
