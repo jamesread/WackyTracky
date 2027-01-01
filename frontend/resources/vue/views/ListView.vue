@@ -1,22 +1,19 @@
 <template>
 	<Section :title="sectionTitle" :padding="!zenMode">
 		<template #toolbar>
-			<button v-if="listId && !searchQuery && isOnline" type="button" class="list-options-btn list-options-btn-icon" aria-label="List options" @click="openListOptions">
+			<button v-if="listId && !searchQuery && isOnline" type="button" class="neutral list-options-btn list-options-btn-icon" aria-label="List options" @click="openListOptions">
 				<HugeiconsIcon :icon="MoreVerticalIcon" width="1.1em" height="1.1em" />
 			</button>
 		</template>
 		<div v-if="searchQuery" class="search-heading">
 			<p v-if="isOnline">Search results for "{{ searchQuery }}"</p>
-			<p v-else class="search-offline-msg">Search unavailable offline. Switch to Inbox to view and edit tasks.</p>
+			<p v-else class="inline-notification warning">Search unavailable offline. Switch to Inbox to view and edit tasks.</p>
 		</div>
 		<div v-if="loading" class="list-loading" aria-live="polite">
 			<span class="list-loading-spinner" aria-hidden="true"></span>
 			<p>Loading…</p>
 		</div>
-		<div v-else-if="searchError" class="list-search-error" role="alert">
-			<p class="list-search-error-title">Search failed. Please try again.</p>
-			<p class="list-search-error-reason">{{ searchError }}</p>
-		</div>
+		<NotificationBlock v-else-if="searchError" type="error" label="Search failed" role="alert">{{ searchError }}</NotificationBlock>
 		<div v-else-if="!items.length" class="list-empty">
 			<p>{{ emptyStateMessage }}</p>
 		</div>
@@ -59,8 +56,8 @@
 								@keydown.escape.prevent="injectedCancelEdit()"
 								@click.stop
 							/>
-							<button type="button" class="task-inline-save-btn" title="Save (Enter)" @click.stop="onInlineEditSave">Save</button>
-							<button type="button" class="task-inline-cancel-btn" title="Cancel (Escape)" @click.stop="injectedCancelEdit()">Cancel</button>
+							<button type="button" class="good task-inline-btn" title="Save (Enter)" @click.stop="onInlineEditSave">Save</button>
+							<button type="button" class="neutral task-inline-btn" title="Cancel (Escape)" @click.stop="injectedCancelEdit()">Cancel</button>
 						</div>
 					</template>
 					<template v-else>
@@ -74,7 +71,7 @@
 							<HugeiconsIcon :icon="ClockIcon" width="1.1em" height="1.1em" />
 						</span>
 						<span class="task-content" :class="{ 'task-content-waiting': isFutureWait(row.task) }">{{ row.task.content }}</span>
-						<span v-if="isOfflineTask(row.task)" class="task-offline-badge" title="Saved locally, will sync when online">offline only</span>
+						<span v-if="isOfflineTask(row.task)" class="tag warning" title="Saved locally, will sync when online">offline only</span>
 						<span v-if="(row.task.priority || row.task.tags?.length || row.task.contexts?.length || row.task.dueDate)" class="task-meta">
 							<span v-if="row.task.priority" class="task-priority" :title="'Priority ' + row.task.priority">{{ row.task.priority }}</span>
 							<span v-for="tag in (row.task.tags || [])" :key="'tag-' + tag" class="tag task-meta-clickable" :style="tagStyle(tag)" title="Search for #{{ tag }}" @click.stop="setSearchQuery('#' + tag)">#{{ tag }}</span>
@@ -107,11 +104,11 @@
 					<div class="task-details-due" v-if="taskDetailsTask.dueDate">
 						<label>Due date</label>
 						<span class="task-details-due-value">{{ formatDateDisplay(taskDetailsTask.dueDate) }}</span>
-						<button v-if="isOnline" type="button" class="list-options-btn" @click="openDueDialogFromDetails">Change</button>
+						<button v-if="isOnline" type="button" class="neutral list-options-btn" @click="openDueDialogFromDetails">Change</button>
 					</div>
 					<div class="task-details-due" v-else>
 						<label>Due date</label>
-						<button v-if="isOnline" type="button" class="list-options-btn" @click="openDueDialogFromDetails">Set due date</button>
+						<button v-if="isOnline" type="button" class="neutral list-options-btn" @click="openDueDialogFromDetails">Set due date</button>
 					</div>
 					<div v-if="isOnline" class="task-details-priority">
 						<label for="task-details-priority-slider">Priority: {{ prioritySliderLabel }}</label>
@@ -126,7 +123,7 @@
 					</div>
 					<div v-if="isOnline" class="task-details-notes">
 						<label for="task-details-notes-input">Notes</label>
-						<p v-if="taskNotesLoadError" class="task-details-notes-error" role="alert">Could not load notes.</p>
+						<p v-if="taskNotesLoadError" class="inline-notification error" role="alert">Could not load notes.</p>
 						<textarea id="task-details-notes-input" v-model="notesDraft" class="task-details-notes-textarea" rows="6" placeholder="Notes…"></textarea>
 					</div>
 					<div v-if="isOnline && allLists.length > 1" class="task-details-move">
@@ -134,7 +131,7 @@
 						<select id="task-details-move-select" v-model="moveTargetListId" class="task-details-move-select">
 							<option v-for="list in allLists" :key="list.id" :value="list.id">{{ list.title }}</option>
 						</select>
-						<button type="button" class="list-options-btn" :disabled="moveTargetListId === currentTaskListId(taskDetailsTask)" @click="moveTaskToSelectedList">
+						<button type="button" class="neutral list-options-btn" :disabled="moveTargetListId === currentTaskListId(taskDetailsTask)" @click="moveTaskToSelectedList">
 							Move
 						</button>
 					</div>
@@ -267,6 +264,7 @@
 	import { getCachedList, getOfflineTasks, getOfflineEdits, INBOX_LIST_ID } from '../../../js/modules/offlineStorage.js';
 	import { describeApiError } from '../../../js/modules/apiError.js';
 	import { taskClipboard, setTaskClipboard, clearTaskClipboard, clipboardMode, pasteTarget } from '../../../js/modules/taskClipboard.js';
+	import { chipStyle } from '../../../js/modules/chipStyle.js';
 	import { selectedTasks, topLevelTasks, taskCount } from '../../../js/modules/visualSelection.js';
 
 	const router = useRouter();
@@ -382,38 +380,12 @@
 		},
 	});
 
-	function defaultPastelStyle(name) {
-		let h = 0;
-		const s = String(name || '');
-		for (let i = 0; i < s.length; i++) {
-			h = ((h << 5) - h) + s.charCodeAt(i);
-			h |= 0;
-		}
-		const hue = ((h % 360) + 360) % 360;
-		return {
-			backgroundColor: `hsl(${hue}, 65%, 88%)`,
-			color: `hsl(${hue}, 45%, 35%)`,
-		};
-	}
-
 	function tagStyle(name) {
-		const props = taskPropertyProperties?.value?.tagProperties?.[name]?.props;
-		if (!props) return defaultPastelStyle(name);
-		const css = props.css?.trim();
-		if (css) return css;
-		const bg = props.bgcolor;
-		if (bg) return { backgroundColor: bg, color: '#333' };
-		return defaultPastelStyle(name);
+		return chipStyle(name, taskPropertyProperties?.value?.tagProperties?.[name]?.props);
 	}
 
 	function contextStyle(name) {
-		const props = taskPropertyProperties?.value?.contextProperties?.[name]?.props;
-		if (!props) return defaultPastelStyle(name);
-		const css = props.css?.trim();
-		if (css) return css;
-		const bg = props.bgcolor;
-		if (bg) return { backgroundColor: bg, color: '#333' };
-		return defaultPastelStyle(name);
+		return chipStyle(name, taskPropertyProperties?.value?.contextProperties?.[name]?.props);
 	}
 
 	function isFutureWait(task) {
@@ -1494,35 +1466,15 @@
 	.list-loading p,
 	.list-empty p {
 		margin: 0;
-		color: #555;
+		color: var(--muted-text-color);
 		font-size: 0.95rem;
-	}
-	.list-search-error {
-		padding: 1.25rem 1rem;
-		text-align: center;
-		background: #fff5f5;
-		border: 1px solid #feb2b2;
-		border-radius: 0.35rem;
-		margin: 0 0.25rem;
-	}
-	.list-search-error-title {
-		margin: 0 0 0.35rem 0;
-		font-weight: 600;
-		color: #c00;
-		font-size: 0.95rem;
-	}
-	.list-search-error-reason {
-		margin: 0;
-		color: #666;
-		font-size: 0.875rem;
-		word-break: break-word;
 	}
 	.list-loading-spinner {
 		display: inline-block;
 		width: 1.5rem;
 		height: 1.5rem;
-		border: 2px solid #e0e0e0;
-		border-top-color: var(--femtocrank-primary, #2dae82);
+		border: 2px solid var(--border-color);
+		border-top-color: var(--progress-fill-bg-color);
 		border-radius: 50%;
 		animation: list-loading-spin 0.7s linear infinite;
 	}
@@ -1536,22 +1488,9 @@
 	.search-heading p {
 		margin: 0;
 		font-size: 0.95rem;
-		color: #555;
-	}
-	.search-offline-msg {
-		color: #b45309;
-		font-weight: 500;
-	}
-	.task-offline-badge {
-		font-size: 0.75rem;
-		color: #b45309;
-		background: #fef3c7;
-		padding: 0.15rem 0.4rem;
-		border-radius: 0.25rem;
-		margin-left: 0.35rem;
 	}
 	li.task-row-offline-only {
-		border-left: 3px solid #f59e0b;
+		border-left: 3px dotted var(--text-color);
 	}
 
 	.task-list {
@@ -1586,27 +1525,23 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
-		background-color: white;
 		padding: 0.5rem;
 		border-radius: 0;
 		margin-bottom: 0.2em;
 		box-shadow: none;
-		border-bottom: 1px solid #e5e5e5;
+		border-bottom: 1px solid var(--border-color);
 		cursor: pointer;
 		-webkit-touch-callout: none;
 	}
 	li.task-row:hover {
-		background-color: #f9f9f9;
+		background-color: var(--table-row-hover-bg);
+		color: var(--table-row-hover-fg);
 	}
 	li.task-row-project {
-		background-color: #fafafa;
-	}
-	li.task-row-project:hover {
-		background-color: #f0f0f0;
+		background-color: var(--standout-bg-color);
 	}
 	li.task-row-editing {
-		background-color: #f0f6ff;
-		box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
+		background-color: var(--standout-bg-color);
 	}
 	/* Same treatment as selected rows in PicoCrank's Table (femtocrank tokens, theme-aware). */
 	li.task-row.task-row-selected {
@@ -1620,43 +1555,30 @@
 		margin-left: 0.75em;
 	}
 	li.task-row-focused {
-		box-shadow: 0 0 0 2px #000;
+		box-shadow: 0 0 0 2px var(--focus-outline-color);
 		outline: none;
 	}
 	li.task-row-yanked {
-		border-left: 3px solid #2563eb;
-		background-color: #eff6ff;
+		border-left: 3px solid var(--link-color);
+		background-color: var(--karma-note-wash);
 	}
 	li.task-row-cut {
-		border-left: 3px dashed #d97706;
-		background-color: #fffbeb;
-		opacity: 0.88;
+		border-left: 3px dashed var(--text-color);
+		background-color: var(--karma-warning-wash);
 	}
 
-	.task-project-indicator {
-		display: inline-flex;
-		flex-shrink: 0;
-		color: #c00;
-		margin-right: 0.35rem;
-		cursor: pointer;
-	}
-	.task-next-action-indicator {
-		display: inline-flex;
-		flex-shrink: 0;
-		color: #0a7c42;
-		margin-right: 0.35rem;
-	}
+	.task-project-indicator,
+	.task-next-action-indicator,
 	.task-wait-indicator {
 		display: inline-flex;
 		flex-shrink: 0;
-		color: #6b7280;
 		margin-right: 0.35rem;
 	}
-	.task-content-waiting {
-		color: #9ca3af;
+	.task-project-indicator {
+		cursor: pointer;
 	}
-	li.task-row-waiting .task-content {
-		color: #9ca3af;
+	.task-content-waiting {
+		font-style: italic;
 	}
 	.task-content {
 		flex: 1;
@@ -1676,36 +1598,12 @@
 		flex: 1;
 		min-width: 0;
 		padding: 0.35rem 0.5rem;
-		border: 1px solid rgba(59, 130, 246, 0.5);
-		border-radius: 0.35rem;
 		font-size: inherit;
-		background: #fff;
 	}
-	.task-inline-input:focus {
-		outline: none;
-		border-color: rgba(59, 130, 246, 0.8);
-		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
-	}
-	.task-inline-save-btn,
-	.task-inline-cancel-btn {
+	.task-inline-btn {
 		flex-shrink: 0;
 		padding: 0.35rem 0.6rem;
-		border-radius: 0.35rem;
 		font-size: 0.875rem;
-		cursor: pointer;
-		border: 1px solid #ccc;
-		background: #fff;
-	}
-	.task-inline-save-btn {
-		border-color: var(--femtocrank-primary, #2dae82);
-		background: var(--femtocrank-primary, #2dae82);
-		color: #fff;
-	}
-	.task-inline-save-btn:hover {
-		filter: brightness(1.05);
-	}
-	.task-inline-cancel-btn:hover {
-		background: #f0f0f0;
 	}
 
 	.task-meta {
@@ -1726,8 +1624,9 @@
 	.task-meta .task-priority {
 		font-size: 0.85em;
 		font-weight: 600;
-		color: #555;
-		background: #e8e8e8;
+		color: var(--text-color);
+		background: var(--standout-bg-color);
+		border: 1px solid var(--border-color);
 		border-radius: 0.25rem;
 		padding: 0.2rem 0.45rem;
 		margin-bottom: 0;
@@ -1739,10 +1638,14 @@
 		margin-bottom: 0;
 	}
 
+	.task-meta .tag,
+	.task-meta .context {
+		color: var(--text-color);
+		background-color: color-mix(in srgb, hsl(var(--chip-hue), 65%, 50%) 25%, var(--standout-bg-color));
+	}
+
 	.task-meta .context {
 		font-weight: bold;
-		color: #2c5282;
-		background: #c6d0d7;
 		border-radius: 0.25rem;
 	}
 	.task-meta .task-due {
@@ -1750,14 +1653,14 @@
 		align-items: center;
 		gap: 0.25rem;
 		font-size: 0.85em;
-		color: #555;
-		background: #e8f4e8;
+		color: var(--text-color);
+		background: var(--karma-good-wash);
 		border-radius: 0.25rem;
 		padding: 0.2rem 0.45rem;
 	}
 	.task-meta .task-due-overdue {
-		background: #ffe8e8;
-		color: #a00;
+		background: var(--karma-bad);
+		color: var(--karma-on-bg-fg);
 	}
 	.task-details-due {
 		margin-bottom: 0.5rem;
@@ -1766,7 +1669,6 @@
 		display: block;
 		margin-bottom: 0.35rem;
 		font-size: 0.9rem;
-		color: #555;
 	}
 	.task-details-due-value {
 		margin-right: 0.5rem;
@@ -1781,7 +1683,6 @@
 		display: block;
 		margin-bottom: 0.35rem;
 		font-size: 0.9rem;
-		color: #555;
 	}
 	.task-details-move-select {
 		display: block;
@@ -1789,16 +1690,10 @@
 		max-width: 20rem;
 		margin-bottom: 0.35rem;
 		padding: 0.35rem 0.5rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
 		font-size: 0.9rem;
 	}
 	.task-details-move .list-options-btn {
 		margin-top: 0.25rem;
-	}
-	.list-options-btn:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 
 	ul {
@@ -1809,11 +1704,10 @@
 
 	.task-details-content {
 		margin: 0;
-		color: #333;
 		font-size: 0.95rem;
 		line-height: 1.4;
 		padding: 0.5rem 0;
-		border-bottom: 1px solid #eee;
+		border-bottom: 1px solid var(--border-color);
 	}
 	.task-details-priority {
 		margin-bottom: 0.5rem;
@@ -1822,37 +1716,23 @@
 		display: block;
 		margin-bottom: 0.35rem;
 		font-size: 0.9rem;
-		color: #555;
 	}
 	.task-details-priority-slider {
-		width: 100%;
 		max-width: 14rem;
-		height: 0.5rem;
 		margin-top: 0.25rem;
-		accent-color: var(--femtocrank-primary, #2dae82);
 		cursor: pointer;
 	}
 	.task-details-notes label {
 		display: block;
 		margin-bottom: 0.35rem;
 		font-size: 0.9rem;
-		color: #555;
-	}
-	.task-details-notes-error {
-		margin: 0 0 0.35rem 0;
-		font-size: 0.875rem;
-		color: #c00;
 	}
 	.task-details-notes-textarea {
 		width: 100%;
 		box-sizing: border-box;
 		padding: 0.5rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
 		font-size: 0.95rem;
-		font-family: inherit;
 		resize: vertical;
-		min-height: 6em;
 	}
 	.task-details-done-btn {
 		padding: 0.35rem 0.5rem;
@@ -1863,14 +1743,6 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.35rem;
-	}
-	.wait-datetime-input {
-		width: 100%;
-		box-sizing: border-box;
-		padding: 0.4rem 0.5rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
-		font-size: 0.95rem;
 	}
 	.move-picker-filter {
 		width: 100%;
@@ -1908,7 +1780,6 @@
 	}
 	.confirm-message {
 		margin: 0;
-		color: #555;
 		font-size: 0.95rem;
 	}
 
@@ -1916,7 +1787,7 @@
 		margin-top: 1rem;
 		padding: 0.5rem 0.25rem;
 		font-size: 0.875rem;
-		color: var(--femtocrank-text-muted, #666);
+		color: var(--muted-text-color);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -1927,34 +1798,17 @@
 	}
 	.list-options-btn {
 		padding: 0.4rem 0.75rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
-		background: #fff;
 		font-size: 0.9rem;
-		cursor: pointer;
 	}
 	.list-options-btn-icon {
 		padding: 0.4rem;
 	}
-	.list-options-btn:hover {
-		background: #f5f5f5;
-	}
 
-	.list-rename-input {
-		width: 100%;
-		box-sizing: border-box;
-		padding: 0.4rem 0.5rem;
-		border: 1px solid #ccc;
-		border-radius: 0.35rem;
-		font-size: 0.95rem;
-		margin-bottom: 0.5rem;
-	}
 	.list-options-delete {
 		margin-bottom: 1rem;
 	}
 	.list-options-delete-confirm {
 		margin: 0.5rem 0 0 0;
 		font-size: 0.85rem;
-		color: #555;
 	}
 </style>

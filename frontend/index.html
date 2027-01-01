@@ -6,7 +6,8 @@
 
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="theme-color" content="#444444">
+	<meta name="theme-color" content="#444444" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 	<meta name="description" content="Task and list tracking." />
 	<meta name="mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,12 +30,31 @@
 			--boot-shadow: 0 0 6px 5px #aaa;
 		}
 
-		html, body {
-			margin: 0;
-			min-height: 100%;
-			background: var(--boot-bg);
-			color: var(--boot-ink);
-			font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--boot-bg: #262626;
+				--boot-card: #343434;
+				--boot-ink: #ddd;
+				--boot-muted: #c5c5c5;
+				--boot-shadow: 0 0 .5em #1c1c1c;
+			}
+
+			/* femtocrank's CSS can load before PicoCrank's script sets data-theme; stay dark until then. */
+			:root:not([data-theme]) {
+				--body-bg-color: var(--boot-bg);
+				--text-color: var(--boot-ink);
+			}
+		}
+
+		/* These styles outlive the splash. Declaring this layer before femtocrank's makes the theme win. */
+		@layer boot {
+			html, body {
+				margin: 0;
+				min-height: 100%;
+				background: var(--boot-bg);
+				color: var(--boot-ink);
+				font-family: sans-serif;
+			}
 		}
 
 		#initMessages {

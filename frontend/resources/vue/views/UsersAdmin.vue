@@ -214,7 +214,7 @@ onMounted(load)
 				:show-pagination="users.length > 10"
 			>
 				<template #cell-username="{ value, row }">
-					<RouterLink :to="{ name: 'userInfo', params: { id: row.id } }" class="title-link">
+					<RouterLink :to="{ name: 'userInfo', params: { id: row.id } }">
 						<strong>{{ value }}</strong>
 					</RouterLink>
 				</template>
@@ -226,7 +226,6 @@ onMounted(load)
 							<RouterLink
 								v-if="canLinkUserGroups"
 								:to="{ name: 'userGroupEdit', params: { id: group.id } }"
-								class="title-link"
 							>
 								{{ group.name }}
 							</RouterLink>
@@ -258,14 +257,5 @@ onMounted(load)
 .list-table-wrap {
 	margin-top: 0.5rem;
 	margin-bottom: 1.5rem;
-}
-
-.title-link {
-	color: var(--pico-primary);
-	text-decoration: none;
-}
-
-.title-link:hover {
-	text-decoration: underline;
 }
 </style>

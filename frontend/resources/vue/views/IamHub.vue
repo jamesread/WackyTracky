@@ -152,8 +152,8 @@ onMounted(async () => {
 	gap: 0.5rem 0.65rem;
 	margin: 0 0 1.5rem;
 	padding: 0.85rem 1rem;
-	border: 1px solid var(--pico-muted-border-color, #ccc);
-	border-radius: var(--pico-border-radius, 0.35rem);
+	border: 1px solid var(--border-color);
+	border-radius: .4em;
 }
 
 .iam-flow-step,
@@ -181,19 +181,20 @@ onMounted(async () => {
 	justify-content: center;
 	width: 2.25rem;
 	height: 2.25rem;
-	border-radius: var(--pico-border-radius, 0.35rem);
-	background: var(--pico-primary-background, #0d6efd);
-	color: var(--pico-primary-inverse, #fff);
+	border-radius: .4em;
+	border: 1px solid var(--border-color);
+	background: var(--standout-bg-color);
+	color: var(--icon-color);
 }
 
 .iam-flow-label {
 	font-size: 0.82rem;
 	line-height: 1.2;
-	color: var(--pico-muted-color, #666);
+	color: var(--muted-text-color);
 }
 
 .iam-flow-arrow {
-	color: var(--pico-muted-color, #666);
+	color: var(--muted-text-color);
 }
 
 .iam-flow-arrow-icon {

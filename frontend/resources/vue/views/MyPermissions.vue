@@ -155,10 +155,9 @@ onMounted(load)
 
 .granted-yes {
 	font-weight: 600;
-	color: var(--pico-ins-color, var(--pico-primary));
 }
 
 .granted-no {
-	color: var(--pico-muted-color);
+	color: var(--muted-text-color);
 }
 </style>
